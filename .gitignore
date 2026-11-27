@@ -1,0 +1,11 @@
+# Godot 4
+.godot/
+*.translation
+
+# Build & local env
+build/
+.env
+cloud_config.cfg
+
+# macOS
+.DS_Store
