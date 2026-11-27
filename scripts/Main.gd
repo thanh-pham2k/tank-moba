@@ -1,0 +1,126 @@
+class_name Main
+extends Node
+
+## Top-level match controller managing Arena lifecycle, HUD progression updates, Victory/Defeat, Pause, and Restart.
+
+enum MatchState { READY, PLAYING, PAUSED, VICTORY, DEFEAT }
+
+const ARENA_SCENE := preload("res://scenes/Arena.tscn")
+
+@onready var hud: HUD = $HUD
+
+var arena: Arena
+var state: MatchState = MatchState.READY
+var _closing := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
+	hud.restart_requested.connect(restart_match)
+	hud.resume_requested.connect(toggle_pause)
+	hud.start_requested.connect(begin_match)
+	_start_match()
+	state = MatchState.READY
+	get_tree().paused = true
+	hud.set_ready(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		close_game()
+
+
+func close_game(exit_code: int = 0) -> void:
+	if _closing:
+		return
+	_closing = true
+	var tree := get_tree()
+	if is_instance_valid(arena):
+		remove_child(arena)
+		arena.queue_free()
+		arena = null
+	if DisplayServer.get_name() != "headless":
+		# Let the mixer release live one-shots before the engine shuts down.
+		var deadline := Time.get_ticks_msec() + 160
+		while Time.get_ticks_msec() < deadline:
+			await tree.process_frame
+	tree.quit(exit_code)
+
+
+func begin_match() -> void:
+	if state == MatchState.READY:
+		state = MatchState.PLAYING
+		get_tree().paused = false
+		hud.set_ready(false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		if state == MatchState.PLAYING or state == MatchState.PAUSED:
+			toggle_pause()
+
+
+func _start_match() -> void:
+	get_tree().paused = false
+	state = MatchState.PLAYING
+	hud.reset_overlays()
+
+	if arena != null and is_instance_valid(arena):
+		remove_child(arena)
+		arena.queue_free()
+
+	arena = ARENA_SCENE.instantiate() as Arena
+	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(arena)
+	move_child(arena, 0)
+
+	arena.player_health_changed.connect(hud.update_hp)
+	arena.player_progression_changed.connect(
+		func():
+			if arena.player_tank != null:
+				hud.update_progression(arena.player_tank.progression_component)
+	)
+	arena.player_energy_collected.connect(hud.show_pickup_notification)
+	arena.player_shield_changed.connect(hud.update_shield)
+	arena.enemies_remaining_changed.connect(hud.update_enemies)
+	arena.player_died.connect(_on_player_died)
+	arena.all_enemies_defeated.connect(_on_all_enemies_defeated)
+	hud.set_arena(arena)
+
+	if arena.player_tank != null:
+		hud.update_hp(arena.player_tank.health_component.current_hp, arena.player_tank.health_component.max_hp)
+		hud.update_progression(arena.player_tank.progression_component)
+	hud.update_enemies(arena.get_alive_enemy_count(), arena.total_enemies)
+
+
+func toggle_pause() -> void:
+	if state == MatchState.PLAYING:
+		state = MatchState.PAUSED
+		get_tree().paused = true
+		hud.set_paused(true)
+	elif state == MatchState.PAUSED:
+		state = MatchState.PLAYING
+		get_tree().paused = false
+		hud.set_paused(false)
+
+
+func restart_match() -> void:
+	if not _closing:
+		_start_match()
+
+
+func _on_player_died() -> void:
+	if state != MatchState.PLAYING:
+		return
+	state = MatchState.DEFEAT
+	get_tree().paused = true
+	hud.show_defeat()
+
+
+func _on_all_enemies_defeated() -> void:
+	if state != MatchState.PLAYING:
+		return
+	state = MatchState.VICTORY
+	get_tree().paused = true
+	hud.show_victory()

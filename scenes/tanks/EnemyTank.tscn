@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/tanks/BaseTank.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://resources/enemy_tank_stats.tres" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/controllers/NPCController.gd" id="3_ctrl"]
+
+[node name="EnemyTank" groups=["enemy"] instance=ExtResource("1_base")]
+collision_layer = 4
+collision_mask = 7
+stats = ExtResource("2_stats")
+team_color = Color(0.88, 0.18, 0.22, 1)
+
+[node name="NPCController" type="Node" parent="."]
+script = ExtResource("3_ctrl")

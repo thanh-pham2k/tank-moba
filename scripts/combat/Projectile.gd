@@ -1,0 +1,130 @@
+class_name Projectile
+extends Node3D
+
+## Fast ray-swept low-poly projectile with optional piercing and duplicate-hit protection.
+
+const FEEDBACK := preload("res://scripts/combat/CombatFeedback.gd")
+
+const PLAYER_COLOR := Color(0.48, 0.95, 1.0)
+const ENEMY_COLOR := Color(1.0, 0.38, 0.12)
+
+static var _team_materials: Dictionary = {}
+var _sweep_start := Vector3.INF
+
+var velocity: Vector3 = Vector3.ZERO
+var damage: float = 25.0
+var team: int = 0
+var lifetime: float = 2.0
+var pierce_remaining: int = 0
+var _shooter_rid: RID
+var _active: bool = false
+var _hit_ids: Dictionary = {}
+var _exclude_rids: Array[RID] = []
+
+
+func launch(
+	spawn_pos: Vector3,
+	direction: Vector3,
+	speed: float,
+	proj_damage: float,
+	proj_lifetime: float,
+	proj_team: int,
+	shooter_rid: RID,
+	pierce_count: int = 0,
+	launch_origin: Vector3 = Vector3.INF
+) -> void:
+	global_position = spawn_pos
+	var dir := Vector3(direction.x, 0.0, direction.z).normalized()
+	velocity = dir * speed
+	damage = proj_damage
+	lifetime = proj_lifetime
+	team = proj_team
+	_sweep_start = launch_origin
+	_apply_team_material()
+	pierce_remaining = maxi(0, pierce_count)
+	_shooter_rid = shooter_rid
+	_hit_ids.clear()
+	_exclude_rids.clear()
+	if _shooter_rid.is_valid():
+		_exclude_rids.append(_shooter_rid)
+	_active = true
+	if dir.length_squared() > 0.001:
+		look_at(spawn_pos + dir, Vector3.UP)
+
+
+func _physics_process(delta: float) -> void:
+	if not _active:
+		return
+
+	lifetime -= delta
+	if lifetime <= 0.0:
+		_despawn()
+		return
+
+	var prev_pos := global_position if _sweep_start == Vector3.INF else _sweep_start
+	_sweep_start = Vector3.INF
+	var next_pos := prev_pos + velocity * delta
+
+	var space_state := get_world_3d().direct_space_state
+	if space_state != null:
+		var query := PhysicsRayQueryParameters3D.create(prev_pos, next_pos)
+		query.collision_mask = 1 | 2 | 4
+		# Re-query the full remaining segment after each pierced body.
+		while true:
+			query.exclude = _exclude_rids
+			var hit := space_state.intersect_ray(query)
+			if hit.is_empty():
+				break
+			var collider: Object = hit.get("collider")
+			var hit_pos: Vector3 = hit.get("position", next_pos)
+			if _handle_hit(collider, hit_pos):
+				return
+
+	global_position = next_pos
+
+
+func _handle_hit(collider: Object, hit_pos: Vector3) -> bool:
+	if collider == null:
+		global_position = hit_pos
+		_despawn()
+		return true
+
+	FEEDBACK.burst(get_parent(), hit_pos - Vector3.UP * 0.30, ENEMY_COLOR if team == 1 else PLAYER_COLOR, 3)
+	FEEDBACK.sound(get_parent(), hit_pos, FEEDBACK.Cue.HIT)
+
+	# Indestructible walls/rocks always stop projectiles (even piercing ones)
+	if collider is Node and collider.is_in_group("indestructible"):
+		global_position = hit_pos
+		_despawn()
+		return true
+
+	var cid := collider.get_instance_id()
+	if not _hit_ids.has(cid):
+		_hit_ids[cid] = true
+		if collider.has_method("take_damage"):
+			collider.take_damage(damage, team)
+
+	if pierce_remaining > 0:
+		pierce_remaining -= 1
+		if collider is CollisionObject3D:
+			_exclude_rids.append(collider.get_rid())
+		return false
+
+	global_position = hit_pos
+	_despawn()
+	return true
+
+
+func _despawn() -> void:
+	_active = false
+	queue_free()
+
+
+func _apply_team_material() -> void:
+	if not _team_materials.has(team):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = ENEMY_COLOR if team == 1 else PLAYER_COLOR
+		_team_materials[team] = material
+	$HeadMesh.material_override = _team_materials[team]
+	$TailMesh.material_override = _team_materials[team]

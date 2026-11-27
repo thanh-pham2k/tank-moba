@@ -1,6 +1,6 @@
 # Tank Chaos — Game Design Document (V0.1 / MVP)
 
-> **TL;DR:** Game bắn xe tăng phong cách arcade (lấy cảm hứng từ Bang Bang Online) trên **Godot 4**, theo hướng **Full Low-poly 3D + Top-down Orthographic Camera 90° + Single-player PvE**, ưu tiên hoàn thiện gameplay trước khi nâng cấp texture/VFX và mở rộng sang Team Battle / Multiplayer MOBA.
+> **TL;DR:** Game bắn xe tăng phong cách arcade (lấy cảm hứng từ Bang Bang Online) trên **Godot 4**, theo hướng **Full Low-poly 3D + Orthographic Camera 80° + Single-player PvE**, ưu tiên hoàn thiện gameplay trước khi nâng cấp texture/VFX và mở rộng sang Team Battle / Multiplayer MOBA.
 
 ---
 
@@ -13,17 +13,17 @@
 | **Engine** | Godot 4 |
 | **Genre** | Arcade Tank Shooter |
 | **Visual** | Toy-like Low-poly 3D (không dùng Sprite3D làm visual chính) |
-| **Camera** | Orthographic 90° (Smooth Follow, Dead Zone 40%, Map Clamp, Fixed Zoom; tương lai có thể nghiêng 60°–90° và xoay 360°) |
+| **Camera** | Orthographic 80° mặc định (70°–90°), vùng chết 12%, giới hạn góc nhìn theo biên bản đồ và zoom bằng chuột |
 | **World** | Tọa độ XYZ, gameplay trên mặt phẳng XZ, Grid `1×1` |
 | **Game Mode** | Single-player PvE |
 | **Player** | 1 Blue Tank |
 | **Enemy** | 5 Red NPC Tanks |
-| **Map** | 1 đấu trường nhỏ |
+| **Map** | Đấu trường 80×80 bất đối xứng, lưới 1×1 |
 | **Controls** | `WASD` (di chuyển thân xe), `Mouse` (ngắm nòng súng), `Left Click` (bắn) |
 | **Environment** | Tường có thể phá hủy & vật cản |
 | **Victory** | Tiêu diệt toàn bộ 5 NPC |
 | **Defeat** | Player hết HP |
-| **Game Loop** | Victory / Defeat / Restart |
+| **Game Loop** | Ready → Playing ↔ Paused → Victory / Defeat → Restart |
 | **Architecture** | Composition + Polymorphism + Data-driven (Godot `Resource`) |
 
 ### Ngoài phạm vi V0.1
@@ -127,37 +127,39 @@ BaseTank
 | **P2** | NPC AI, Health, Damage | Collision & Damage, Health System, NPC AI |
 | **P3** | Destructible Environment | Destructible Walls (Brick Wall, Wooden Crate, Debris) |
 | **P4** | Victory, Defeat, Restart | HUD, Victory / Defeat / Restart |
-| **P5** | Playable Low-poly MVP | Hoàn thiện V0.1 (5 NPC, 1 đấu trường nhỏ) |
-| **P6** | PNG Texture, Lighting, VFX Polish | Tương ứng V0.2 (Recoil, particles, âm thanh, hit feedback, cải thiện AI) |
-| **P7** | Multiple Tanks, Skills, Team Battle | Tương ứng V0.4 (Đồng đội NPC, nhiều loại tank, căn cứ, kỹ năng) |
-| **P8** | Multiplayer MOBA | Tương ứng V1.0 (PvP, networking, team strategy, trụ và căn cứ) |
+| **P5.1–P5.6** | Playable Low-poly MVP | 80×80, 8 loại Energy, progression, loot, AStarGrid2D, HUD |
+| **P5.7** | Camera và độ rõ của xe tăng | 80°, zoom mặc định 13, mesh thân/xích/tháp pháo/nòng và giữ collision |
+| **P5.8** | Khám phá và chiến thuật | Tuyến xuất phát, rừng, vùng đá, kho tiếp tế, bãi giao tranh và cứ điểm |
+| **P5.9** | Energy và loot | Energy có màu, hình khối và ký hiệu riêng, nâng cấp giới hạn, loot theo seed |
+| **P5.10** | NPC và cảm giác chiến đấu | Tuần tra theo khu, ngắm trước khi bắn, đạn phân biệt theo đội, âm thanh và hiệu ứng primitive |
+| **P5.11** | HUD, minimap và trạng thái trận | Chỉ số có màu, bán kính hiển thị, định vị địch cuối, Ready/Pause/Victory/Defeat/Restart |
+| **P5.12** | Cân bằng và QA | Kiểm thử tự động và trận mô phỏng đã chạy. Cần playtest người chơi để xác nhận độ khó, nhịp và thời lượng |
+| **P6** | Production Asset, Texture & VFX Integration | Tích hợp asset theo Asset Spec sau khi xác nhận gameplay |
+| **P7** | Visual Polish, Optimization & Release | Tối ưu và hoàn thiện bản PvE |
 
-### V0.1 Implementation Checklist (0/12)
-- [ ] Khởi tạo Godot 4 Project
-- [ ] Orthographic Camera (90°, Smooth Follow, Dead Zone 40%, Map Clamp, Fixed Zoom)
-- [ ] Player Movement (WASD)
-- [ ] Turret Aiming (Mouse)
-- [ ] Projectile & Shooting (Left Click)
-- [ ] Collision & Damage
-- [ ] Health System
-- [ ] NPC AI (5 Red NPC Tanks)
-- [ ] Destructible Walls
-- [ ] Arena Map (Grid 1×1)
-- [ ] HUD
-- [ ] Victory / Defeat / Restart
+Các ý tưởng nhiều loại xe, Team Battle và Multiplayer MOBA thuộc phạm vi sau bản PvE.
 
----
+### V0.1 Implementation Checklist
 
-## 6. Ghi chú & Điểm cần làm rõ khi implement
-1. **Spawn & Start:** Vị trí spawn cố định hay random, có countdown trước khi vào giao tranh không?
-2. **Tương tác môi trường:**
-   - `Bush`: chỉ là vật trang trí hay có cơ chế ẩn thân (stealth)?
-   - `Destructible Brick Wall` vs `Wooden Crate`: khác nhau về HP hay có drop item không (ngoài phạm vi V0.1)?
-   - Đạn NPC có gây sát thương lên NPC khác (friendly fire) không?
-3. **AI Navigation:** Khi gặp tường phá hủy chắn đường, NPC sẽ tìm đường vòng (`NavigationAgent3D`) hay bắn phá tường để mở đường?
-4. **Pause State:** Cần thêm menu Pause (`ESC`) ngoài luồng Victory / Defeat / Restart.
+- [x] Khởi tạo Godot 4 Project (`project.godot`, `scenes/Main.tscn`)
+- [x] Orthographic Camera (`80°`, Smooth Follow, Dead Zone `12%`, Map Clamp, Wheel Zoom)
+- [x] Player Movement (`WASD` / Arrow keys via `MovementComponent`)
+- [x] Turret Aiming (`Mouse` raycast on XZ plane, independent from Chassis)
+- [x] Projectile & Shooting (`Left Click` / `Space`, cooldown, ray-swept `Projectile`)
+- [x] Collision & Damage (`EnvironmentSolid`, `PlayerTank`, `EnemyTank`, no friendly fire)
+- [x] Health System (`HealthComponent` + 3D `HealthBar` + HUD bar)
+- [x] NPC AI (`5 Red NPC Tanks` with `NPCController` obstacle avoidance & brick-breaking)
+- [x] Destructible Walls (`BrickWall`, `WoodenCrate` via `DestructibleObstacle`)
+- [x] Arena Map (`80×80` Grid `1×1`, các khu với đường cong, nhánh vòng và đường tắt phá được)
+- [x] HUD (`HP`, `Enemies: 5/5`, `Pause`, `Victory`, `Defeat`)
+- [x] Victory / Defeat / Restart (`Main.gd` match state & full arena reset)
 
 ---
 
-**Trạng thái:** Đã chốt concept, phạm vi MVP, kiến trúc, camera và danh sách 12 base assets. Chưa kiểm chứng bằng prototype thực tế trong Godot 4.
-**Bước tiếp theo:** Implement **P0 — Graybox Prototype** trong Godot 4.
+## 6. Gameplay QA và điều kiện chuyển P6
+
+Xe tăng xuất phát ở phía tây nam, với Rapid Fire ở phía bắc và Movement Speed ở phía đông. Nhánh đường rừng phía tây dẫn tới Bullet Speed và Movement Speed. Đường vòng phía đông qua vùng đá có Repair, cho phép áp sát cứ điểm hoặc vòng về kho tiếp tế. Kho phía nam có thùng gỗ và đường tắt qua tường gạch. Hai cấp Multi-Shot nằm ở bãi giao tranh và cứ điểm đông bắc.
+
+Cụm địa hình có 3–8 vật thể và được tạo theo `map_seed`. Bụi thấp cho xe và đạn đi qua. Bụi rậm che xe khỏi NPC ở khoảng cách trên 4 đơn vị. Khai hỏa làm lộ vị trí trong 1,3 giây. Đá và thân cây chặn xe và đạn. Tán lá mờ khi xe đến sát để giữ rõ xe và hướng nòng súng. Camera có thể nhìn thêm 2,25 đơn vị ngoài tường biên để giữ xe trong khung khi chạy sát tường.
+
+Kết quả kiểm thử, thông số cân bằng và ảnh gameplay nằm trong [báo cáo P5.7–P5.12](VISUAL_QA.md). P6 chờ playtest người chơi xác nhận độ khó, nhịp độ và thời lượng trận mục tiêu 5–10 phút.

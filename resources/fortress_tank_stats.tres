@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TankStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/TankStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+max_hp = 130.0
+move_speed = 3.4
+chassis_turn_speed = 8.0
+turret_turn_speed = 11.0
+fire_cooldown = 1.0
+projectile_speed = 13.0
+projectile_damage = 24.0
+projectile_lifetime = 2.2
+team = 1

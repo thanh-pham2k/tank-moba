@@ -1,0 +1,34 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bush"]
+albedo_color = Color(0.16, 0.52, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="SphereMesh_bush_a"]
+radius = 0.36
+height = 0.58
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_bush_b"]
+radius = 0.28
+height = 0.46
+radial_segments = 6
+rings = 3
+
+[node name="Bush" type="Node3D"]
+
+[node name="ClusterA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+material_override = SubResource("StandardMaterial3D_bush")
+mesh = SubResource("SphereMesh_bush_a")
+
+[node name="ClusterB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.22, 0.14)
+material_override = SubResource("StandardMaterial3D_bush")
+mesh = SubResource("SphereMesh_bush_b")
+
+[node name="ClusterC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.2, -0.14)
+material_override = SubResource("StandardMaterial3D_bush")
+mesh = SubResource("SphereMesh_bush_b")

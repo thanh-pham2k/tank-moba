@@ -12,7 +12,7 @@ from collections import deque
 import glob
 import os
 import shutil
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INBOX_DIR = os.path.join(ROOT, "inbox")
@@ -25,9 +25,6 @@ VFX_DIR = os.path.join(ROOT, "assets", "vfx")
 
 REF_MAP = {
     "001-output-file-docs-references-base-assetsheet-lowpoly-png-asse.png": "base_assetsheet_lowpoly.png",
-    "004-output-file-docs-references-scene-arena-keyart-png-asset-tan.png": "scene_arena_keyart.png",
-    "005-output-file-docs-references-scene-gameplay-flow-8panel-png-a.png": "scene_gameplay_flow_8panel.png",
-    "006-output-file-docs-references-scene-visual-evolution-6panel-pn.png": "scene_visual_evolution_6panel.png",
 }
 
 TEX_PACK_PREFIX = "002-output-file-inbox-tex-environment-pack"
@@ -45,6 +42,81 @@ VFX_NAMES = [
     "vfx_hit_spark.png",
     "vfx_smoke_puff.png",
 ]
+
+
+P6_TEXTURE_PACKS = (
+    (("p6_01_terrain_3x3", "001-create-one-square-png-atlas-of-9-seamless-ground"),
+     ("meadow_grass", "forest_floor", "packed_dirt", "rocky_ground", "supply_dirt",
+      "fortress_paving", "fine_gravel", "mossy_ground", "bare_earth")),
+    (("p6_03_tank_materials_3x3", "003-create-one-square-png-atlas-with-9-flat-material"),
+     ("armor_player", "armor_enemy", "armor_fortress", "tread_rubber", "barrel_gunmetal",
+      "track_links", "trim_steel", "accent_player", "accent_enemy")),
+)
+P6_VFX_PACKS = (
+    (("p6_04a_muzzle_flash_3x3", "005-create-one-3x3-png-sprite-flipbook-showing-a-compact"),
+     "muzzle_flash", True),
+    (("p6_04b_shell_impact_stone_3x3", "006-create-one-3x3-png-sprite-flipbook-showing-a-shell"),
+     "shell_impact_stone", False),
+    (("p6_04c_brick_break_3x3", "007-create-one-3x3-png-sprite-flipbook-showing-a-brick"),
+     "brick_break", False),
+)
+
+
+def split_3x3(image: Image.Image) -> list[Image.Image]:
+    width, height = image.size
+    if width != height or width % 3:
+        raise ValueError(f"Expected square atlas divisible by 3, got {image.size}")
+    side = width // 3
+    return [
+        image.crop((column * side, row * side, (column + 1) * side, (row + 1) * side))
+        for row in range(3) for column in range(3)
+    ]
+
+
+def blend_tile_edges(tile: Image.Image, band: int = 10) -> Image.Image:
+    """Match opposite edges while limiting the adjustment to a narrow band."""
+    for _axis in range(2):
+        width, height = tile.size
+        for offset in range(band):
+            left = tile.crop((offset, 0, offset + 1, height))
+            right = tile.crop((width - offset - 1, 0, width - offset, height))
+            weight = 0.5 * (1.0 - offset / band)
+            tile.paste(Image.blend(left, right, weight), (offset, 0))
+            tile.paste(Image.blend(right, left, weight), (width - offset - 1, 0))
+        tile = tile.transpose(Image.Transpose.TRANSPOSE)
+    return tile
+
+
+def adapt_p6_atlas(src_path: str, fname: str) -> bool:
+    for aliases, names in P6_TEXTURE_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        with Image.open(src_path) as image:
+            for cell, name in zip(split_3x3(image), names):
+                crop = crop_non_white(cell, margin=3)
+                if min(crop.size) < 0.45 * cell.width or abs(crop.width - crop.height) > 0.13 * cell.width:
+                    raise ValueError(f"{fname}: cell {name} must contain a centered square swatch")
+                tile = crop.resize((256, 256), Image.Resampling.LANCZOS)
+                blend_tile_edges(tile).save(os.path.join(TEX_DIR, f"tex_{name}.png"))
+        return True
+
+    for aliases, name, mirror_delivery in P6_VFX_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        atlas = Image.new("RGBA", (384, 384))
+        with Image.open(src_path) as image:
+            for i, cell in enumerate(split_3x3(image.convert("RGBA"))):
+                if cell.getchannel("A").getextrema()[0] == 255:
+                    cell = remove_white_bg_floodfill(cell)
+                # The supplied muzzle sheet points left. Canonical re-renders follow the prompt.
+                if mirror_delivery and fname.startswith(aliases[1]):
+                    cell = ImageOps.mirror(cell)
+                # Scale cells uniformly to preserve the artist's pivot and frame motion.
+                frame = cell.resize((128, 128), Image.Resampling.LANCZOS)
+                atlas.paste(frame, (i % 3 * 128, i // 3 * 128))
+        atlas.save(os.path.join(VFX_DIR, f"vfx_{name}_3x3.png"))
+        return True
+    return False
 
 
 def is_near_white(r: int, g: int, b: int, threshold: int = 242) -> bool:
@@ -143,7 +215,13 @@ def main() -> None:
     for src_path in sorted(glob.glob(os.path.join(INBOX_DIR, "*.png"))):
         fname = os.path.basename(src_path)
 
-        if fname in REF_MAP:
+        if adapt_p6_atlas(src_path, fname):
+            destination = os.path.join(ARCHIVE_DIR, "p6_atlases")
+            os.makedirs(destination, exist_ok=True)
+            shutil.move(src_path, os.path.join(destination, fname))
+            print(f"[P6] Adapted and archived {fname}")
+
+        elif fname in REF_MAP:
             dst = os.path.join(REFS_DIR, REF_MAP[fname])
             shutil.copy2(src_path, dst)
             shutil.move(src_path, os.path.join(ARCHIVE_DIR, fname))
@@ -170,6 +248,9 @@ def main() -> None:
     if os.path.isdir(PROMPTS_DIR):
         for prompt_path in sorted(glob.glob(os.path.join(PROMPTS_DIR, "*.md"))):
             pname = os.path.basename(prompt_path)
+            # The P6 brief is shared across packs, including the pending prop sheet.
+            if pname in {"01_p6_atlas_3x3.md", "p6_04_vfx_3x3.md"}:
+                continue
             shutil.move(prompt_path, os.path.join(ARCHIVE_PROMPTS_DIR, pname))
             print(f"[PROMPT] {pname} -> archive/asset_prompts/{pname}")
 

@@ -10,7 +10,7 @@
 Dùng để hình dung toàn cảnh 1 trận đấu **1 Blue Player Tank vs 5 Red NPC Tanks** trên đấu trường nhỏ, camera Top-down Orthographic 90° (hoặc hơi nghiêng nhẹ để thấy rõ khối 3D).
 
 ```text
-Output file: docs/references/scene_arena_keyart.png
+Output file: archive/scene_references/scene_arena_keyart.png
 Asset: Tank Chaos — Single-Player PvE Low-Poly 3D Arena Key Art (Top-Down Orthographic)
 Aspect Ratio: 16:9
 
@@ -32,7 +32,7 @@ Clean Output: Pure game viewport composition, strictly NO UI overlay, NO HUD, NO
 Kiểm chứng trực quan toàn bộ vòng lặp gameplay V0.1: `Start → Movement → Shooting → Dodging → Destruction → 1v5 Combat → Victory → Defeat`.
 
 ```text
-Output file: docs/references/scene_gameplay_flow_8panel.png
+Output file: archive/scene_references/scene_gameplay_flow_8panel.png
 Asset: Tank Chaos — 8-Scene Gameplay Flow Preview Sheet (Low-Poly 3D Top-Down)
 Grid: 4 columns × 2 rows (8 cleanly separated equal-sized rectangular 16:9 panels, read left-to-right, top-to-bottom)
 
@@ -61,7 +61,7 @@ Clean Output: Pure visual gameplay frames only, strictly NO text, NO UI buttons,
 Minh họa lộ trình nâng cấp đồ họa từ **P0 Graybox** → **P5 Low-poly MVP** → **P6 Texture & VFX Polish**.
 
 ```text
-Output file: docs/references/scene_visual_evolution_6panel.png
+Output file: archive/scene_references/scene_visual_evolution_6panel.png
 Asset: Tank Chaos — 6-Stage Visual Evolution Sheet (Graybox to Polished Low-Poly 3D)
 Grid: 3 columns × 2 rows (6 cleanly separated equal-sized 16:9 panels, read left-to-right, top-to-bottom)
 

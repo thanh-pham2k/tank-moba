@@ -1,10 +1,8 @@
 # Tank Chaos — Base Asset Sheet & Asset Pipeline Spec
 
-> **Reference Sheets:**
-> - [Base Asset Sheet (12 Low-Poly Assets)](references/base_assetsheet_lowpoly.png)
-> - [Arena Sample Scene Key Art](references/scene_arena_keyart.png)
-> - [Gameplay Flow Preview (8 Scenes)](references/scene_gameplay_flow_8panel.png)
-> - [Visual Evolution (6 Stages)](references/scene_visual_evolution_6panel.png)
+> [Base Asset Sheet (12 Low-Poly Assets)](references/base_assetsheet_lowpoly.png)
+>
+> Dùng [Arena.tscn](../scenes/Arena.tscn) làm chuẩn cho bố cục và gameplay, và xem [ảnh QA](references/visual_qa/) để đối chiếu kết quả trong Godot. Ba ảnh concept khung cảnh đã được lưu trong [archive](../archive/scene_references/) để tra cứu lịch sử. Checklist bên dưới áp dụng cho các asset riêng lẻ.
 >
 > **Workflow:** Agent viết prompt ở `docs/asset_prompts/` → Tạo batch asset vào `inbox/` → Chạy `tools/adapt_assets.py` chuẩn hóa vào `assets/` → Chuyển cả **file raw** (`inbox/`) và **file prompt đã dùng** (`docs/asset_prompts/`) vào `archive/` cho gọn.
 > **Chiến lược Visual:** Full Low-poly 3D Mesh + 3D Physics + Optional PNG Texture (không dùng Sprite3D làm visual chính).
@@ -40,16 +38,26 @@
 | **P0** | `env_rock` | Rock | Tảng đá vật cản cứng | [ ] |
 | **P0** | `env_bush` | Bush | Bụi cây trang trí / che phủ | [ ] |
 
-### C. Combat & VFX (4 Assets)
+### C. Combat & VFX (5 Assets)
 | Ưu tiên | ID | Tên | Chuẩn kỹ thuật | Trạng thái |
 | :---: | :--- | :--- | :--- | :---: |
-| **P0** | `vfx_projectile` | Projectile | 3D Primitive Mesh + material phát sáng | [ ] |
-| **P0** | `vfx_muzzle_flash` | Muzzle Flash | `GPUParticles3D` / `assets/vfx/vfx_muzzle_flash.png` | [x] |
-| **P0** | `vfx_explosion` | Explosion | `GPUParticles3D` / `assets/vfx/vfx_explosion.png` | [x] |
-| **P0** | `vfx_debris` | Debris | Modular 3D debris + `vfx_hit_spark.png`, `vfx_smoke_puff.png` | [x] |
+| **P0** | `vfx_projectile` | Projectile | 3D Primitive Mesh + material phát sáng | [x] |
+| **P0** | `vfx_muzzle_flash` | Muzzle Flash | Primitive burst (P5.6) / `assets/vfx/vfx_muzzle_flash.png` (P6) | [x] |
+| **P0** | `vfx_explosion` | Explosion | `GPUParticles3D` / `assets/vfx/vfx_explosion.png` (P6) | [x] |
+| **P0** | `vfx_debris` | Debris | Modular 3D debris + `vfx_hit_spark.png`, `vfx_smoke_puff.png` (P6) | [x] |
+| **P5** | `energy_pickup` | Energy Pickup | `EnergyPickup.tscn` (8 màu & hình khối primitive riêng biệt) | [x] |
 
 ### D. UI & HUD (P0 MVP)
 | Ưu tiên | ID | Mô tả | Trạng thái |
 | :---: | :--- | :--- | :---: |
 | **P0** | `ui_hud_pack` | Thanh HP Player, bộ đếm NPC còn lại (`5/5`), crosshair | [ ] |
 | **P0** | `ui_result_pack` | Banner `Victory`, `Defeat`, nút `Restart`, menu `Pause` | [ ] |
+
+
+## P6 — Batch atlas 3×3
+
+Hai atlas texture đã được cắt thành 18 tile RGB 256×256. Ba flipbook được chuẩn hóa thành atlas RGBA 384×384, 9 ô 128×128, giữ tỷ lệ và pivot giữa frame. Muzzle flash từ bản giao được lật ngang để khớp hướng sang phải trong prompt. File gốc đã xử lý nằm trong [archive/p6_atlases](../archive/p6_atlases/).
+
+Godot dùng một vùng thử texture ở rìa rừng phía tây, điều khiển bằng `terrain_texture_preview` trong Arena. [Ảnh QA trong Godot](references/visual_qa/p6_terrain_preview.png) cho thấy đường đất và forest floor trong lúc giao tranh. Vật liệu xe và flipbook đã import để chờ tích hợp. Preview giữ một lần lặp texture mỗi ô, vì vậy họa tiết lặp vẫn có thể thấy khi nhìn cả vùng.
+
+Pack 02 vẫn chờ ảnh prop đúng dạng. File được giao dưới tên pack 02 là ảnh toàn map, được giữ nguyên trong `inbox/`. [Bộ prompt 3×3](asset_prompts/01_p6_atlas_3x3.md) vẫn dùng để yêu cầu ảnh thay thế.

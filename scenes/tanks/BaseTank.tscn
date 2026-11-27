@@ -1,0 +1,156 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/tanks/BaseTank.gd" id="1_tank"]
+[ext_resource type="Script" path="res://scripts/components/MovementComponent.gd" id="2_move"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="3_hp"]
+[ext_resource type="Script" path="res://scripts/components/WeaponComponent.gd" id="4_wpn"]
+[ext_resource type="Script" path="res://scripts/components/TankProgressionComponent.gd" id="5_prog"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.84, 0.65, 0.84)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+size = Vector3(0.68, 0.34, 0.87)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tracks"]
+albedo_color = Color(0.16, 0.18, 0.21, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_track"]
+size = Vector3(0.18, 0.28, 0.93)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_turret"]
+top_radius = 0.22
+bottom_radius = 0.32
+height = 0.34
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_barrel"]
+albedo_color = Color(0.24, 0.27, 0.32, 1)
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+top_radius = 0.085
+bottom_radius = 0.07
+height = 0.65
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash"]
+albedo_color = Color(1, 0.9, 0.35, 1)
+emission_enabled = true
+emission = Color(1, 0.72, 0.15, 1)
+emission_energy_multiplier = 2.0
+shading_mode = 0
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+radius = 0.18
+height = 0.36
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shield"]
+transparency = 1
+albedo_color = Color(0.2, 0.62, 1, 0.32)
+emission_enabled = true
+emission = Color(0.2, 0.62, 1, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_shield"]
+radius = 0.72
+height = 1.44
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_bg"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp_bg"]
+size = Vector3(0.82, 0.04, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_fill"]
+albedo_color = Color(0.25, 0.88, 0.35, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp_fill"]
+size = Vector3(0.78, 0.05, 0.07)
+
+[node name="BaseTank" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("1_tank")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Chassis" type="Node3D" parent="Visual"]
+
+[node name="ChassisMesh" type="MeshInstance3D" parent="Visual/Chassis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+mesh = SubResource("BoxMesh_chassis")
+
+[node name="Tracks" type="Node3D" parent="Visual/Chassis"]
+
+[node name="TrackLeft" type="MeshInstance3D" parent="Visual/Chassis/Tracks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.14, 0)
+material_override = SubResource("StandardMaterial3D_tracks")
+mesh = SubResource("BoxMesh_track")
+
+[node name="TrackRight" type="MeshInstance3D" parent="Visual/Chassis/Tracks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.14, 0)
+material_override = SubResource("StandardMaterial3D_tracks")
+mesh = SubResource("BoxMesh_track")
+
+[node name="Turret" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+
+[node name="TurretBody" type="MeshInstance3D" parent="Visual/Turret"]
+mesh = SubResource("CylinderMesh_turret")
+
+[node name="Barrel" type="MeshInstance3D" parent="Visual/Turret"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.435)
+material_override = SubResource("StandardMaterial3D_barrel")
+mesh = SubResource("CylinderMesh_barrel")
+
+[node name="Muzzle" type="Marker3D" parent="Visual/Turret"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.76)
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="Visual/Turret"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.82)
+visible = false
+material_override = SubResource("StandardMaterial3D_flash")
+mesh = SubResource("SphereMesh_flash")
+
+[node name="ShieldVisual" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_shield")
+mesh = SubResource("SphereMesh_shield")
+
+[node name="HealthBar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.58)
+visible = false
+
+[node name="BgBar" type="MeshInstance3D" parent="HealthBar"]
+material_override = SubResource("StandardMaterial3D_hp_bg")
+mesh = SubResource("BoxMesh_hp_bg")
+
+[node name="FillBar" type="MeshInstance3D" parent="HealthBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("StandardMaterial3D_hp_fill")
+mesh = SubResource("BoxMesh_hp_fill")
+
+[node name="MovementComponent" type="Node" parent="."]
+script = ExtResource("2_move")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_hp")
+
+[node name="WeaponComponent" type="Node" parent="."]
+script = ExtResource("4_wpn")
+
+[node name="TankProgressionComponent" type="Node" parent="."]
+script = ExtResource("5_prog")

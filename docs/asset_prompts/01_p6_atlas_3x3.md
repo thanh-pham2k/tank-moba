@@ -135,36 +135,9 @@ numbers, logos, strong reflections and high-frequency scratches.
 | 2 | `tex_tread_rubber.png` | `tex_barrel_gunmetal.png` | `tex_track_links.png` |
 | 3 | `tex_trim_steel.png` | `tex_accent_player.png` | `tex_accent_enemy.png` |
 
-## Pack 04 — VFX flipbook, ba PNG riêng
+## Pack 04 — VFX flipbook
 
-Chạy prompt bên dưới **ba lần**. Mỗi lần thay `[EFFECT]` bằng một mô tả trong bảng. Mỗi PNG là một clip chín frame, đọc theo thứ tự từ trái sang phải, từ trên xuống dưới.
-
-| Tên PNG gốc trong `inbox/` | Nội dung thay `[EFFECT]` |
-| --- | --- |
-| `p6_04a_muzzle_flash_3x3.png` | compact warm yellow-orange muzzle flash, spreading to the right from the center pivot with a short amber fading tail |
-| `p6_04b_shell_impact_stone_3x3.png` | shell impact on stone, with brief orange sparks and a few gray fragments moving outward from the center |
-| `p6_04c_brick_break_3x3.png` | brick wall break, with a compact terracotta debris burst and a short tan dust tail |
-
-```text
-Create ONE square 3x3 PNG sprite flipbook of [EFFECT] for Tank Chaos,
-a toy-like low-poly tank game viewed from near overhead. Use nine
-equal cells with a fixed center pivot, scale, and camera. Frame order
-is left to right, top to bottom. Maintain at least 15% transparent
-padding within each cell and keep the largest frame inside its cell.
-
-Frames 1–3: show onset, quick growth, then peak intensity.
-Frames 4–6: show expansion and visible dissipation.
-Frames 7–9: show diminishing fragments or smoke, ending near empty.
-
-Animate one continuous event. Preserve the origin as the effect expands.
-Keep edges clean, shapes chunky and effects compact so the nearby tank
-and shells remain readable. Use transparent RGBA if supported.
-Otherwise use pure white (#FFFFFF) as the background and use warm pale
-yellow in the brightest parts of the effect. No baked checkerboard,
-floor plane, cast shadows, labels, outlines of cells or camera motion.
-```
-
-Đầu ra dự kiến là ba flipbook RGBA riêng theo tên hiệu ứng, mỗi flipbook giữ grid 3×3 và dùng ô 128×128 px sau khi adapt nếu chi tiết vẫn rõ. Với muzzle flash, lưu hướng gốc sang phải để binder quay theo nòng súng trong Godot.
+[Xem ba prompt VFX 3×3](p6_04_vfx_3x3.md). Mỗi prompt tạo một PNG riêng.
 
 ## Kiểm tra trước khi gửi PNG
 
