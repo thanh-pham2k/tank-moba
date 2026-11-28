@@ -104,3 +104,66 @@ The first match starts with one patrol. Holding W reaches the yellow Rapid Fire 
 The movement-only regression test collects Rapid Fire through normal input, observes the warning before the patrol fires, defeats the patrol with automatic fire, and verifies arena activation and restart. All 116 gameplay checks passed. The full-match smoke test reached victory on both the introductory match and the restart. New-player timing and ease of use still need human playtesting.
 
 [Spawn with the introduction disabled](references/visual_qa/intro_before.png) · [Introduction at 1280×720](references/visual_qa/intro_1280x720.png) · [1920×540](references/visual_qa/intro_1920x540.png) · [900×900](references/visual_qa/intro_900x900.png) · [Patrol warning](references/visual_qa/intro_warning.png)
+
+## P8 — Eight selectable 3D arenas
+
+The Start panel shows the selected arena. Click its Map button, browse, select and press Start Match. Pause and result screens include Map menu. Restart retains the current arena. Green Frontier retains the tutorial and adds a woodland loop. The seven other maps use authored coarse stamps on the same 1×1 collision and navigation grid.
+
+| Arena | Implemented mechanic | Render |
+| --- | --- | --- |
+| Green Frontier | Woodland concealment, two lanes around a mossy rock formation and stone cover near the northeast yard | [Overview](references/visual_qa/p8_playable_01.png) · [Tank camera](references/visual_qa/p8_detail_01.png) |
+| Desert Outpost | Layered sandstone cover breaks sightlines. Gusts shorten detection and auto-target range, and three marked mines warn before detonation. | [Overview](references/visual_qa/p8_playable_02.png) · [Tank camera](references/visual_qa/p8_detail_02.png) |
+| Frozen Valley | Ice shelves provide solid cover around a curved lake. Lake ice lowers acceleration and braking. The snow loop offers Repair Energy. | [Overview](references/visual_qa/p8_playable_03.png) · [Tank camera](references/visual_qa/p8_detail_03.png) |
+| Industrial Zone | Chevron-marked eastbound conveyor, solid industrial machinery for cover and breakable drums with delayed blast warnings | [Overview](references/visual_qa/p8_playable_04.png) · [Tank camera](references/visual_qa/p8_detail_04.png) |
+| Volcanic Wasteland | A winding lava channel divides basalt cover. The steel crossing offers Multi-Shot Energy. | [Overview](references/visual_qa/p8_playable_05.png) · [Tank camera](references/visual_qa/p8_detail_05.png) |
+| Abandoned City | Side streets loop around varied concrete ruins. Amber lines mark a low wall that can be breached to open a short route. | [Overview](references/visual_qa/p8_playable_06.png) · [Tank camera](references/visual_qa/p8_detail_06.png) |
+| Toxic Swamp | Mud slows tanks and toxic pools deal periodic damage. A timber boardwalk crosses the northern pool with Repair Energy at its eastern end. | [Overview](references/visual_qa/p8_playable_07.png) · [Tank camera](references/visual_qa/p8_detail_07.png) |
+| Iron Fortress | Breachable steel gate, armored walls, side approaches and stationary firing emplacements | [Overview](references/visual_qa/p8_playable_08.png) · [Tank camera](references/visual_qa/p8_detail_08.png) |
+
+Each arena has a marked encounter yard occupied by the existing fortress tank. Green Frontier uses its existing northeast yard. The other maps place the fortress tank in the center of their authored encounter yard. The P9 boss AI and phase mechanics remain a separate task.
+
+### Reproduce verification
+
+```sh
+godot --headless --path . --import
+godot --headless --path . --fixed-fps 60 --script res://tests/test_gameplay.gd
+TANK_ALL_MAPS=1 godot --headless --path . --fixed-fps 60 --script res://tests/test_match_smoke.gd
+TANK_ALL_MAPS=1 TANK_PLAYER_INPUT=1 godot --path . --disable-vsync --fixed-fps 60 --script res://tests/test_match_smoke.gd
+```
+
+All 198 gameplay assertions passed. The additional 63 checks cover the seven biome layouts at 40×40, 80×80 and 100×100 with three seeds per size. They verify that every walkable tile is reachable and that NPC waypoints and Energy land on walkable tiles. This caught two patrol waypoints inside facades on the 40×40 City layout and a Swamp patrol inside the reshaped northern pool. Patrol routes select adjacent walkable cells after terrain placement, and the Swamp patrol starts on the northern bank.
+
+The full input driver also won all eight maps at each of the three arena sizes on the default seed and passed their mechanic checks. Walls and gates use the dimensions of their layout stamps, so smaller maps retain the intended openings. The 80×80 layouts have identical tile hashes before and after the scaling fix. The 40×40 Fortress run initially stalled because the test changed Repair targets at its decision radius. The driver now follows a chosen Repair pickup until it is collected. Set `TANK_MAP_SIZE=40` or `TANK_MAP_SIZE=100` with the all-map input command to repeat the preset runs.
+
+The all-map smoke test selects each map through the gallery, validates NPC and pickup reachability, runs combat to Victory, verifies that Restart retains the selection, and exercises each arena's terrain and obstacle mechanics. It checks encounter occupancy, the Desert Outpost mine count, terrain and structure colliders, and the grid connection of both decks. It drives the tank across the steel and timber decks and verifies that the adjacent hazards still damage it. The tank shoots an Iron Fortress gate panel and an Abandoned City breach panel. Raycasts verify that the panels block shots before breaking, and navigation checks verify that clearing them opens a direct route. Review captures show rendered Arena geometry at whole-map scale and from the normal player camera.
+
+The rendered input test sends movement actions and cursor events through the normal controller. It relies on automatic fire without pressing Shoot. All eight maps finished in 30–41 simulated seconds. The driver reads map and opponent positions, so human difficulty still needs playtesting. The first run took 69 seconds in Volcanic Wasteland, where the bridge redesign had removed the route's Multi-Shot pickup. Restoring that pickup on the far end of the deck brought the same scripted run to 35 seconds.
+
+The headless input matrix uses the same controller with three layout seeds. The default profile prioritizes Rapid Fire, Movement Speed and Multi-Shot. The direct profile pursues opponents first and collects incidental Energy or nearby Repair when damaged.
+
+| Layout seed | Upgrade-first wins | Direct wins |
+| --- | ---: | ---: |
+| 20261127 | 8/8 | 8/8 |
+| 123 | 8/8 | 5/8 |
+| 1234 | 8/8 | 8/8 |
+
+The default seed's direct run initially lost in Frozen Valley and Toxic Swamp. Repair pickups added to the snow path and the eastern end of the boardwalk turned both into wins. Seed 123's direct losses were Frozen Valley, Volcanic Wasteland and Abandoned City. The direct run provides evidence about the cost of skipping upgrades. It also uses scripted movement and aim.
+
+```sh
+TANK_ALL_MAPS=1 TANK_PLAYER_INPUT=1 TANK_MAP_SEED=123 godot --headless --path . --fixed-fps 60 --script res://tests/test_match_smoke.gd
+TANK_ALL_MAPS=1 TANK_PLAYER_INPUT=1 TANK_COMBAT_PROFILE=direct godot --headless --path . --fixed-fps 60 --script res://tests/test_match_smoke.gd
+```
+
+A 1280×720 pass of 90 frames per arena with the player firing and vsync disabled measured p95 intervals of 1.87–3.83 ms on a Mac with M5 Pro and OpenGL Compatibility. The sample covers one position per map. At the same position, Abandoned City dropped from 608 to 219 peak draw calls after replacing its four-piece facades with single-surface meshes and opening up the building rows. The current full rendered input run measured a 3.17 ms p95 wall-clock interval across 9,376 combat frames and peaked at 598 draw calls. The driver uses a fixed simulation step and disables vsync, so these are local throughput results. Target-platform performance remains to be measured.
+
+A single-thread Web release export booted over localhost in headless Chrome with WebGL software rendering. It passed an initial start-and-move check for all eight arenas. A second test used an instrumented export and the rendered input driver through eight full victories. All eight also passed Restart and the map-specific mechanic check. The first full browser pass exposed a mismatch between the drum blast timer and the physics frame used to check damage. The blast and ground warning now use physics time, and the browser rerun passed Industrial Zone.
+
+The browser test used SwiftShader and advanced physics at 180 ticks per wall-clock second with time scale 3 to retain a 60 Hz simulation step. That configuration was slow in software rendering, with 3.3 sampled wall-clock FPS. It establishes compatibility and match completion in the browser. A hardware-accelerated Web performance test and device testing remain open.
+
+### P8 surface textures & visual upgrade
+
+All 72 P8 surface textures (`assets/textures/tex_p8_*.png`) from the eight 3×3 biome atlases were generated, adapted through `tools/adapt_assets.py`, and wired into `Arena.gd`, `BiomeDressing.gd`, `BiomeSurface.gdshader`, `ExplosiveDrum.tscn`, and `FortressGate.tscn`:
+
+- **World-space tiled ground & micro-relief:** Maps 1–7 sample their dedicated P8 ground, road, shore/mud, and hazard/conveyor surfaces using world-space UVs (`tex_scale = 0.55`, `0.75` for Industrial conveyor) with luminance-derived normal/roughness micro-relief in `BiomeSurface.gdshader`, eliminating 1×1 tile seams while preserving Frozen Valley snow-path contrast, animated Industrial Zone charcoal conveyor treads, glowing Volcanic Wasteland lava, and Toxic Swamp pools.
+- **Tanks, foliage & props:** `BaseTank.tscn`/`BaseTank.gd` apply triplanar armor/track/barrel/steel-trim textures and enlarged mechanical decals (`GlacisDetail`, `VentDetail`, `TreadDetail`, `MantletDetail`, `HatchDetail`, `RoleDetail`); `Tree.tscn`, `Bush.tscn`, `DenseBush.tscn`, and `WoodenCrate.tscn` use triplanar needle-cluster, pine-bark, reed, and crate-timber textures; `BiomeDressing.gd` adds perimeter outpost roofs, cacti, frozen pines, industrial pipes, floor grates, volcanic crystals, roundabout stone, and swamp stumps on already-solid/flush cells.
+- **Refreshed 1280×720 captures (`p8_playable_01..08.png` and `p8_detail_01..08.png`):** Measured 112–283 peak draw calls across Maps 2–8 (871 in Green Frontier's dense forest center) and 2.88–14.28 ms p95 frame intervals on Apple M5 Pro (OpenGL Compatibility).

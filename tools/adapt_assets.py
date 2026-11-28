@@ -70,6 +70,79 @@ P6_VFX_PACKS = (
 )
 
 
+P6_COMBAT_VFX_PACKS = (
+    (("p6_13a_armor_hit_3x3", "001-generate-one-square-3-3-transparent-png-sprite-sheet-of-a-ta"),
+     "armor_hit", False),
+    (("p6_13b_shield_impact_3x3", "002-generate-one-square-3-3-transparent-png-sprite-sheet-of-a-pr"),
+     "shield_impact", False),
+    (("p6_13c_tank_destroyed_3x3", "003-generate-one-square-3-3-transparent-png-sprite-sheet-of-a-sm"),
+     "tank_destroyed", False),
+)
+
+
+P6_EXTRA_VFX_PACKS = (
+    (("p6_15a_energy_collect_3x3", "005-create-one-square-transparent-rgba-png-sprite-sheet-of-a-fas"),
+     "energy_collect", False),
+    (("p6_15b_crate_break_3x3", "006-create-one-square-transparent-rgba-png-sprite-sheet-for-a-wo"),
+     "crate_break", False),
+)
+BRANDING_PACKS = (
+    (("p7_16a_tank_chaos_logo", "007-create-one-original-game-wordmark-logo-for-the-exact-title"),
+     "tank_chaos_logo"),
+    (("p7_16b_tank_chaos_app_icon", "008-create-one-original-square-app-icon-for-tank-chaos"),
+     "tank_chaos_app_icon"),
+    (("p7_16c_tank_chaos_key_art", "009-create-one-original-wide-16-9-cover-illustration-for-tank"),
+     "tank_chaos_key_art"),
+)
+
+P6_UI_PACKS = (
+    (("p6_07_energy_icons_3x3", "004-create-one-square-png-atlas-containing-nine-separate-game-ui"),
+     ("icon_energy_rapid_fire", "icon_energy_move_speed", "icon_energy_multi_shot", "icon_energy_damage",
+      "icon_energy_bullet_speed", "icon_energy_shield", "icon_energy_repair", "icon_energy_piercing",
+      "icon_energy_generic")),
+    (("p6_08_hud_chrome_3x3", "005-create-one-square-3-3-png-atlas-with-nine-individual-blank"),
+     ("ui_panel_status", "ui_panel_pickup_toast", "ui_panel_modal", "ui_button_normal",
+      "ui_button_hover", "ui_button_pressed", "ui_bar_track", "ui_bar_health_fill", "ui_bar_shield_fill")),
+    (("p6_14_tactical_markers_3x3", "004-create-one-square-transparent-png-atlas-of-nine-tactical"),
+     ("icon_tactical_auto_lock", "icon_tactical_aim_warning", "icon_map_final_enemy",
+      "icon_map_player_heading", "icon_map_enemy_contact", "icon_map_energy_contact",
+      "icon_tactical_concealed", "icon_tactical_intro_direction", "icon_tactical_auto_lock_compact")),
+)
+
+
+def adapt_ui_atlas(src_path: str, names: tuple[str, ...]) -> None:
+    outputs = []
+    is_icon_pack = names[0].startswith("icon_")
+    with Image.open(src_path) as source:
+        for i, cell in enumerate(split_3x3(source.convert("RGBA"))):
+            alpha = cell.getchannel("A")
+            if alpha.getextrema()[0] == 255:
+                # Transparent export preferred. Fallback removes only saturated magenta.
+                for y in range(cell.height):
+                    for x in range(cell.width):
+                        red, green, blue, _ = cell.getpixel((x, y))
+                        if red >= 215 and blue >= 215 and green <= 60:
+                            cell.putpixel((x, y), (0, 0, 0, 0))
+                alpha = cell.getchannel("A")
+            bounds = alpha.point(lambda value: 255 if value >= 24 else 0).getbbox()
+            if not bounds or bounds == (0, 0, cell.width, cell.height):
+                raise ValueError(f"UI cell {names[i]} must be isolated with transparent padding")
+            item = cell.crop(bounds)
+            if is_icon_pack:
+                item.thumbnail((56, 56), Image.Resampling.LANCZOS)
+                canvas = Image.new("RGBA", (64, 64))
+                canvas.paste(item, ((64 - item.width) // 2, (64 - item.height) // 2))
+                item = canvas
+            else:
+                size = (96, 64) if i < 3 else (128, 48) if i < 6 else (96, 12)
+                item = item.resize(size, Image.Resampling.LANCZOS)
+            outputs.append(item)
+    destination = os.path.join(ROOT, "assets", "ui")
+    os.makedirs(destination, exist_ok=True)
+    for name, image in zip(names, outputs):
+        image.save(os.path.join(destination, f"{name}.png"))
+
+
 P6_PROP_PREFIXES = (
     "p6_02_props_3x3",
     "001-create-one-square-3x3-png-reference-atlas-for-toy-like-low-p",
@@ -78,6 +151,243 @@ P6_PROP_NAMES = (
     "bush_low", "bush_dense", "tree_short", "rock_round", "rock_angular",
     "rock_slab", "wall_brick", "wall_boundary", "crate_supply",
 )
+
+
+TANK_TOP_PREFIXES = (
+    "p6_17_tank_top_surfaces_3x3",
+    "001-create-one-square-png-atlas-of-nine-flat-top-surface-albedo",
+)
+TANK_TOP_NAMES = tuple(
+    f"tex_tank_{role}_{part}_top"
+    for role in ("player", "patrol", "fortress")
+    for part in ("hull", "turret", "track_guard")
+)
+
+
+def adapt_tank_top_atlas(src_path: str, names: tuple[str, ...] = TANK_TOP_NAMES) -> None:
+    outputs = []
+    with Image.open(src_path) as source:
+        for name, cell in zip(names, split_3x3(source)):
+            surface = crop_non_white(cell, margin=3)
+            if min(surface.size) < 0.45 * cell.width or abs(surface.width - surface.height) > 0.13 * cell.width:
+                raise ValueError(f"{name}: expected a square swatch with white padding")
+            outputs.append(surface.resize((256, 256), Image.Resampling.LANCZOS))
+    # These are directional, single-face textures. Keep the front and rear
+    # colors intact instead of blending opposite edges like ground tiles.
+    for name, image in zip(names, outputs):
+        image.save(os.path.join(TEX_DIR, f"{name}.png"))
+
+
+TANK_REFINED_PREFIXES = (
+    "p6_19_tank_refined_surfaces_3x3",
+    "003-create-one-square-3-3-png-atlas-of-nine-opaque-albedo-swatch",
+)
+TANK_REFINED_NAMES = tuple(name.replace("_top", "_refined_top") for name in TANK_TOP_NAMES)
+TANK_STUDY_PACKS = (
+    (("p6_18_tank_shape_studies_3x3", "002-create-one-3-3-square-visual-reference-sheet-for-tank"),
+     ("blue_overhead", "blue_rotated_turret", "blue_three_quarter", "upper_hull", "turret",
+      "tread_unit", "player", "patrol", "fortress"), "tank_shape"),
+    (("p6_20_tank_shield_pickup_studies_3x3", "004-create-one-square-3-3-png-visual-reference-sheet-for-the-shi"),
+     ("shield_rim", "shield_arcs", "shield_accents", "pedestal_octagon", "pedestal_circle",
+      "pedestal_square", "core_amber", "core_emerald", "core_violet"), "shield_pickup"),
+)
+TANK_MECHANICAL_PREFIXES = (
+    "p6_21_tank_mechanical_details_3x3",
+    "005-create-one-original-transparent-png-atlas-of-nine-flat-mecha",
+)
+TANK_MECHANICAL_NAMES = tuple(f"decal_tank_{name}" for name in (
+    "tow_eye_pair", "access_plate", "service_handles", "mantlet_trim", "barrel_band",
+    "turret_rail", "road_wheel_hub", "track_end_cap", "track_pad_inset",
+))
+
+
+def adapt_study_atlas(src_path: str, names: tuple[str, ...], folder: str) -> None:
+    destination = os.path.join(REFS_DIR, folder)
+    os.makedirs(destination, exist_ok=True)
+    with Image.open(src_path) as image:
+        for cell, name in zip(split_3x3(image), names):
+            cell.convert("RGB").save(os.path.join(destination, f"ref_{name}.png"))
+
+
+P6_POLISH_PACKS = (
+    (("p6_10_tank_decals_3x3", "001-create-one-square-3-3-png-atlas-of-nine-individual-gameplay"),
+     ("decal_armor_seam", "decal_front_glacis", "decal_engine_vent", "decal_turret_hatch",
+      "decal_track_guard", "decal_track_link_band", "decal_role_player", "decal_role_patrol", "decal_role_fortress")),
+    (("p6_11_grass_dirt_masks_3x3", "002-create-one-square-3-3-atlas-of-nine-grayscale-terrain-blend"),
+     ("mask_edge_straight", "mask_edge_wavy", "mask_edge_broken", "mask_corner_inside",
+      "mask_corner_outside", "mask_curve_wide", "mask_grass_intrusion_small",
+      "mask_grass_intrusion_cluster", "mask_dirt_intrusion")),
+    (("p6_12_prop_detail_overlays_3x3", "003-create-one-square-3-3-png-atlas-containing-nine-isolated-tra"),
+     ("decal_prop_brick_chips", "decal_prop_steel_joint", "decal_prop_crate_joinery",
+      "decal_prop_round_rock_grain", "decal_prop_angular_rock_fracture", "decal_prop_slab_layers",
+      "decal_prop_bark_grooves", "decal_prop_low_bush_leaves", "decal_prop_dense_bush_lobes")),
+)
+PROP_SURFACE_TEXTURES = (
+    "brick_face", "boundary_steel", "crate_timber", "rock_round", "rock_angular",
+    "rock_slab", "tree_bark", "bush_low", "bush_dense",
+)
+
+
+def adapt_polish_atlas(src_path: str, names: tuple[str, ...], pack: int) -> None:
+    outputs = []
+    with Image.open(src_path) as source:
+        for cell, name in zip(split_3x3(source.convert("RGBA")), names):
+            if pack == 1:
+                if cell.getchannel("A").getextrema()[0] != 255:
+                    raise ValueError(f"{name}: mask must be opaque")
+                mask = cell.convert("L").resize((64, 64), Image.Resampling.LANCZOS)
+                if mask.getextrema() != (0, 255):
+                    raise ValueError(f"{name}: mask must contain grass and dirt regions")
+                outputs.append((name, mask))
+                continue
+            alpha = cell.getchannel("A")
+            bounds = alpha.point(lambda value: 255 if value >= 24 else 0).getbbox()
+            if not bounds or alpha.getextrema()[0] != 0 or bounds == (0, 0, cell.width, cell.height):
+                raise ValueError(f"{name}: expected one detail with transparent padding")
+            decal = cell.crop(bounds)
+            decal.thumbnail((116, 116), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGBA", (128, 128))
+            canvas.paste(decal, ((128 - decal.width) // 2, (128 - decal.height) // 2))
+            outputs.append((name, canvas))
+    if pack == 2:
+        for (_, overlay), surface in zip(outputs.copy(), PROP_SURFACE_TEXTURES):
+            with Image.open(os.path.join(TEX_DIR, f"tex_prop_{surface}.png")) as source:
+                base = source.convert("RGBA")
+            overlay = overlay.resize((128, 128), Image.Resampling.LANCZOS)
+            overlay.putalpha(overlay.getchannel("A").point(lambda value: round(value * 0.60)))
+            base.alpha_composite(overlay, ((base.width - 128) // 2, (base.height - 128) // 2))
+            outputs.append((f"tex_prop_{surface}_detail", base.convert("RGB")))
+    for name, image in outputs:
+        image.save(os.path.join(TEX_DIR, f"{name}.png"))
+
+
+# Each tuple of aliases identifies one required source. A multi-atlas
+# prompt stays active until every source has made it through adaptation.
+MAP_OVERVIEW_PACKS = (
+    (("p8_01_green_frontier_overview", "001-create-one-original-full-map-concept-image-for-green-frontie"), "green_frontier"),
+    (("p8_02_desert_outpost_overview", "002-create-one-original-full-map-concept-image-for-desert-outpos"), "desert_outpost"),
+    (("p8_03_frozen_valley_overview", "003-create-one-original-full-map-concept-image-for-frozen-valley"), "frozen_valley"),
+    (("p8_04_industrial_zone_overview", "004-create-one-original-full-map-concept-image-for-industrial-zo"), "industrial_zone"),
+    (("p8_05_volcanic_wasteland_overview", "005-create-one-original-full-map-concept-image-for-volcanic-wast"), "volcanic_wasteland"),
+    (("p8_06_abandoned_city_overview", "006-create-one-original-full-map-concept-image-for-abandoned-cit"), "abandoned_city"),
+    (("p8_07_toxic_swamp_overview", "007-create-one-original-full-map-concept-image-for-toxic-swamp"), "toxic_swamp"),
+    (("p8_08_iron_fortress_overview", "008-create-one-original-full-map-concept-image-for-iron-fortress"), "iron_fortress"),
+)
+
+P8_SURFACE_PACKS = (
+    (("p8_green_frontier_surfaces_3x3",), (
+        "tex_p8_green_frontier_meadow", "tex_p8_green_frontier_woodland_floor",
+        "tex_p8_green_frontier_path_dirt", "tex_p8_green_frontier_mossy_slate_top",
+        "tex_p8_green_frontier_slate_layer_side", "tex_p8_green_frontier_mossy_boundary_stone",
+        "tex_p8_green_frontier_pine_bark", "tex_p8_green_frontier_needle_clusters",
+        "tex_p8_green_frontier_outpost_roof",
+    )),
+    (("p8_desert_outpost_surfaces_3x3",), (
+        "tex_p8_desert_outpost_compact_sand", "tex_p8_desert_outpost_dune_ripples",
+        "tex_p8_desert_outpost_sandstone_top", "tex_p8_desert_outpost_sandstone_strata",
+        "tex_p8_desert_outpost_outpost_wall", "tex_p8_desert_outpost_outpost_roof",
+        "tex_p8_desert_outpost_mine_face", "tex_p8_desert_outpost_canyon_rubble",
+        "tex_p8_desert_outpost_outpost_paving",
+    )),
+    (("p8_frozen_valley_surfaces_3x3",), (
+        "tex_p8_frozen_valley_powder_snow", "tex_p8_frozen_valley_snow_track",
+        "tex_p8_frozen_valley_ice_lake", "tex_p8_frozen_valley_ice_shelf_top",
+        "tex_p8_frozen_valley_ice_shelf_side", "tex_p8_frozen_valley_switchback_rock",
+        "tex_p8_frozen_valley_frozen_roof", "tex_p8_frozen_valley_frosted_border",
+        "tex_p8_frozen_valley_snow_gravel",
+    )),
+    (("p8_industrial_zone_surfaces_3x3",), (
+        "tex_p8_industrial_zone_service_floor", "tex_p8_industrial_zone_conveyor_tread",
+        "tex_p8_industrial_zone_machine_shell", "tex_p8_industrial_zone_machine_vent",
+        "tex_p8_industrial_zone_pipe_shell", "tex_p8_industrial_zone_safety_plate",
+        "tex_p8_industrial_zone_drum_body", "tex_p8_industrial_zone_loading_paving",
+        "tex_p8_industrial_zone_drain_grate",
+    )),
+    (("p8_volcanic_wasteland_surfaces_3x3",), (
+        "tex_p8_volcanic_wasteland_basalt_ground", "tex_p8_volcanic_wasteland_basalt_top",
+        "tex_p8_volcanic_wasteland_basalt_side", "tex_p8_volcanic_wasteland_scorched_bank",
+        "tex_p8_volcanic_wasteland_lava_albedo", "tex_p8_volcanic_wasteland_bridge_plate",
+        "tex_p8_volcanic_wasteland_bridge_trim", "tex_p8_volcanic_wasteland_black_gravel",
+        "tex_p8_volcanic_wasteland_arena_paving",
+    )),
+    (("p8_abandoned_city_surfaces_3x3",), (
+        "tex_p8_abandoned_city_road_asphalt", "tex_p8_abandoned_city_sidewalk_concrete",
+        "tex_p8_abandoned_city_facade_plaster", "tex_p8_abandoned_city_facade_masonry",
+        "tex_p8_abandoned_city_facade_cut_concrete", "tex_p8_abandoned_city_roof_gravel",
+        "tex_p8_abandoned_city_breach_panel", "tex_p8_abandoned_city_street_marking_white",
+        "tex_p8_abandoned_city_roundabout_stone",
+    )),
+    (("p8_toxic_swamp_surfaces_3x3",), (
+        "tex_p8_toxic_swamp_dry_bank", "tex_p8_toxic_swamp_slow_mud",
+        "tex_p8_toxic_swamp_wet_shore", "tex_p8_toxic_swamp_toxic_pool",
+        "tex_p8_toxic_swamp_boardwalk_top", "tex_p8_toxic_swamp_boardwalk_edge",
+        "tex_p8_toxic_swamp_roots_and_bark", "tex_p8_toxic_swamp_reeds_surface",
+        "tex_p8_toxic_swamp_swamp_stone",
+    )),
+    (("p8_iron_fortress_surfaces_3x3",), (
+        "tex_p8_iron_fortress_approach_paving", "tex_p8_iron_fortress_rampart_shell",
+        "tex_p8_iron_fortress_rampart_cap", "tex_p8_iron_fortress_gate_plate",
+        "tex_p8_iron_fortress_gate_safety", "tex_p8_iron_fortress_turret_mount",
+        "tex_p8_iron_fortress_service_bulkhead", "tex_p8_iron_fortress_yard_paving",
+        "tex_p8_iron_fortress_lamp_trim",
+    )),
+)
+
+P8_NON_TILED_SURFACES = {
+    "tex_p8_desert_outpost_mine_face",
+    "tex_p8_abandoned_city_street_marking_white",
+    "tex_p8_iron_fortress_turret_mount",
+}
+
+PROMPT_SOURCES = {
+    "p8_terrain_surfaces_3x3.md": tuple(aliases for aliases, _ in P8_SURFACE_PACKS),
+    "p8_roguelite_map_overviews.md": tuple(aliases for aliases, _ in MAP_OVERVIEW_PACKS),
+    "p6_18_20_tank_visual_refinement_3x3.md": tuple(aliases for aliases, _, _ in TANK_STUDY_PACKS)
+    + (TANK_REFINED_PREFIXES,),
+    "p6_21_tank_mechanical_details_3x3.md": (TANK_MECHANICAL_PREFIXES,),
+    "p6_17_tank_top_surfaces_3x3.md": (TANK_TOP_PREFIXES,),
+    "00_base_asset_sheet_lowpoly.md": tuple((name,) for name in REF_MAP),
+    "01_p6_atlas_3x3.md": tuple(aliases for aliases, _ in P6_TEXTURE_PACKS) + (P6_PROP_PREFIXES,),
+    "p6_04_vfx_3x3.md": tuple(aliases for aliases, _, _ in P6_VFX_PACKS),
+    "p6_13_combat_feedback_vfx_3x3.md": tuple(aliases for aliases, _, _ in P6_COMBAT_VFX_PACKS),
+    "p6_05_06_texture_detail_3x3.md": tuple(aliases for aliases, _ in P6_DETAIL_TEXTURE_PACKS),
+    "p6_07_08_energy_hud_3x3.md": tuple(aliases for aliases, _ in P6_UI_PACKS[:2]),
+    "p6_14_tactical_markers_3x3.md": (P6_UI_PACKS[2][0],),
+    "p6_15_16_finish_pve_visuals.md": tuple(aliases for aliases, _, _ in P6_EXTRA_VFX_PACKS)
+    + tuple(aliases for aliases, _ in BRANDING_PACKS),
+    "p6_10_12_gameplay_texture_polish_3x3.md": tuple(aliases for aliases, _ in P6_POLISH_PACKS),
+}
+
+
+def archive_file(source: str, directory: str) -> None:
+    filename = os.path.basename(source)
+    stem, extension = os.path.splitext(filename)
+    destination = os.path.join(directory, filename)
+    revision = 2
+    while os.path.exists(destination):
+        destination = os.path.join(directory, f"{stem}__{revision}{extension}")
+        revision += 1
+    shutil.move(source, destination)
+
+
+def archive_completed_prompts() -> None:
+    archived_sources = [
+        os.path.basename(path)
+        for directory in (
+            ARCHIVE_DIR,
+            os.path.join(ARCHIVE_DIR, "p6_atlases"),
+            os.path.join(ARCHIVE_DIR, "p8_atlases"),
+            os.path.join(REFS_DIR, "map_concepts"),
+        )
+        for path in glob.glob(os.path.join(directory, "*.png"))
+    ]
+    for prompt, required_sources in PROMPT_SOURCES.items():
+        path = os.path.join(PROMPTS_DIR, prompt)
+        if not os.path.isfile(path):
+            continue
+        if all(any(name.startswith(aliases) for name in archived_sources) for aliases in required_sources):
+            archive_file(path, ARCHIVE_PROMPTS_DIR)
+            print(f"[PROMPT] Archived {prompt}")
 
 
 def adapt_prop_references(src_path: str) -> None:
@@ -137,6 +447,55 @@ def match_variant_border(tile: Image.Image, reference: Image.Image, band: int = 
 
 
 def adapt_p6_atlas(src_path: str, fname: str) -> bool:
+    for aliases, names, folder in TANK_STUDY_PACKS:
+        if fname.startswith(aliases):
+            adapt_study_atlas(src_path, names, folder)
+            return True
+    if fname.startswith(TANK_REFINED_PREFIXES):
+        adapt_tank_top_atlas(src_path, TANK_REFINED_NAMES)
+        return True
+    if fname.startswith(TANK_MECHANICAL_PREFIXES):
+        adapt_polish_atlas(src_path, TANK_MECHANICAL_NAMES, 0)
+        return True
+
+    if fname.startswith(TANK_TOP_PREFIXES):
+        adapt_tank_top_atlas(src_path)
+        return True
+
+    for aliases, name in BRANDING_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        with Image.open(src_path) as source:
+            if name.endswith("_logo"):
+                logo = source.convert("RGBA")
+                alpha = logo.getchannel("A")
+                bounds = alpha.getbbox()
+                if not bounds or alpha.getextrema()[0] != 0:
+                    raise ValueError("Logo needs an alpha channel and visible lettering")
+                image = ImageOps.expand(logo.crop(bounds), border=12, fill=(0, 0, 0, 0))
+            elif name.endswith("_app_icon"):
+                if source.width != source.height:
+                    raise ValueError("App icon must be square")
+                image = source.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
+            else:
+                if abs(source.width / source.height - 16 / 9) > 0.04:
+                    raise ValueError("Key art must be approximately 16:9")
+                image = source.convert("RGB")
+        destination = os.path.join(ROOT, "assets", "branding")
+        os.makedirs(destination, exist_ok=True)
+        image.save(os.path.join(destination, f"{name}.png"))
+        return True
+
+    for pack, (aliases, names) in enumerate(P6_POLISH_PACKS):
+        if fname.startswith(aliases):
+            adapt_polish_atlas(src_path, names, pack)
+            return True
+
+    for aliases, names in P6_UI_PACKS:
+        if fname.startswith(aliases):
+            adapt_ui_atlas(src_path, names)
+            return True
+
     if fname.startswith(P6_PROP_PREFIXES):
         adapt_prop_references(src_path)
         return True
@@ -160,7 +519,7 @@ def adapt_p6_atlas(src_path: str, fname: str) -> bool:
             tile.save(os.path.join(TEX_DIR, f"tex_{name}.png"))
         return True
 
-    for aliases, name, mirror_delivery in P6_VFX_PACKS:
+    for aliases, name, mirror_delivery in P6_VFX_PACKS + P6_COMBAT_VFX_PACKS + P6_EXTRA_VFX_PACKS:
         if not fname.startswith(aliases):
             continue
         atlas = Image.new("RGBA", (384, 384))
@@ -265,6 +624,49 @@ def split_2x2(img: Image.Image) -> list[Image.Image]:
     ]
 
 
+def adapt_map_overview(src_path: str, fname: str) -> bool:
+    for aliases, name in MAP_OVERVIEW_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        with Image.open(src_path) as source:
+            if source.width < 1280 or source.height < 720 or abs(source.width / source.height - 16 / 9) > 0.04:
+                raise ValueError(f"{fname}: expected a landscape map overview near 16:9")
+            preview = ImageOps.contain(source.convert("RGB"), (1280, 720), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGB", (1280, 720), "white")
+        canvas.paste(preview, ((1280 - preview.width) // 2, (720 - preview.height) // 2))
+        destination = os.path.join(ROOT, "assets", "maps", "previews")
+        os.makedirs(destination, exist_ok=True)
+        canvas.save(os.path.join(destination, f"{name}_overview.png"))
+        return True
+    return False
+
+
+def adapt_p8_surface_atlas(src_path: str, fname: str) -> bool:
+    for aliases, names in P8_SURFACE_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        with Image.open(src_path) as source:
+            width, height = source.size
+            side = min(width, height)
+            if width != height:
+                left = (width - side) // 2
+                top = (height - side) // 2
+                source = source.crop((left, top, left + side, top + side))
+            if side % 3 != 0:
+                target_side = ((side + 2) // 3) * 3
+                source = source.resize((target_side, target_side), Image.Resampling.LANCZOS)
+            cells = split_3x3(source.convert("RGB"))
+            for cell, name in zip(cells, names):
+                trim = max(2, round(cell.width * 0.03))
+                cropped = cell.crop((trim, trim, cell.width - trim, cell.height - trim))
+                tile = cropped.resize((256, 256), Image.Resampling.LANCZOS)
+                if name not in P8_NON_TILED_SURFACES:
+                    tile = blend_tile_edges(tile, band=10)
+                tile.save(os.path.join(TEX_DIR, f"{name}.png"), "PNG")
+        return True
+    return False
+
+
 def main() -> None:
     os.makedirs(ARCHIVE_DIR, exist_ok=True)
     os.makedirs(ARCHIVE_PROMPTS_DIR, exist_ok=True)
@@ -275,16 +677,28 @@ def main() -> None:
     for src_path in sorted(glob.glob(os.path.join(INBOX_DIR, "*.png"))):
         fname = os.path.basename(src_path)
 
-        if adapt_p6_atlas(src_path, fname):
+        if adapt_map_overview(src_path, fname):
+            destination = os.path.join(REFS_DIR, "map_concepts")
+            os.makedirs(destination, exist_ok=True)
+            archive_file(src_path, destination)
+            print(f"[P8] Adapted {fname}; original retained in docs/references/map_concepts/")
+
+        elif adapt_p8_surface_atlas(src_path, fname):
+            destination = os.path.join(ARCHIVE_DIR, "p8_atlases")
+            os.makedirs(destination, exist_ok=True)
+            archive_file(src_path, destination)
+            print(f"[P8] Adapted 9 surface textures and archived {fname}")
+
+        elif adapt_p6_atlas(src_path, fname):
             destination = os.path.join(ARCHIVE_DIR, "p6_atlases")
             os.makedirs(destination, exist_ok=True)
-            shutil.move(src_path, os.path.join(destination, fname))
+            archive_file(src_path, destination)
             print(f"[P6] Adapted and archived {fname}")
 
         elif fname in REF_MAP:
             dst = os.path.join(REFS_DIR, REF_MAP[fname])
             shutil.copy2(src_path, dst)
-            shutil.move(src_path, os.path.join(ARCHIVE_DIR, fname))
+            archive_file(src_path, ARCHIVE_DIR)
             print(f"[REF] {fname} -> docs/references/{REF_MAP[fname]} (archived raw)")
 
         elif fname.startswith(TEX_PACK_PREFIX):
@@ -294,7 +708,7 @@ def main() -> None:
                 tile = cropped.resize((256, 256), Image.Resampling.LANCZOS)
                 tile.save(os.path.join(TEX_DIR, out_name), "PNG")
                 print(f"[TEX] {out_name} -> assets/textures/{out_name}")
-            shutil.move(src_path, os.path.join(ARCHIVE_DIR, fname))
+            archive_file(src_path, ARCHIVE_DIR)
 
         elif fname.startswith(VFX_PACK_PREFIX):
             img = Image.open(src_path)
@@ -303,16 +717,9 @@ def main() -> None:
                 final = center_in_square(rgba, size=256, pad_ratio=0.08)
                 final.save(os.path.join(VFX_DIR, out_name), "PNG")
                 print(f"[VFX] {out_name} -> assets/vfx/{out_name}")
-            shutil.move(src_path, os.path.join(ARCHIVE_DIR, fname))
+            archive_file(src_path, ARCHIVE_DIR)
 
-    if os.path.isdir(PROMPTS_DIR):
-        for prompt_path in sorted(glob.glob(os.path.join(PROMPTS_DIR, "*.md"))):
-            pname = os.path.basename(prompt_path)
-            # Keep the linked P6 briefs available for future atlas revisions.
-            if pname in {"01_p6_atlas_3x3.md", "p6_04_vfx_3x3.md", "p6_05_06_texture_detail_3x3.md"}:
-                continue
-            shutil.move(prompt_path, os.path.join(ARCHIVE_PROMPTS_DIR, pname))
-            print(f"[PROMPT] {pname} -> archive/asset_prompts/{pname}")
+    archive_completed_prompts()
 
 
 if __name__ == "__main__":

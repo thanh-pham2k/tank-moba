@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_rock_angular.png" id="p6_surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_rock_angular_detail.png" id="p6_surface"]
 
 [sub_resource type="StandardMaterial3D" id="Stone"]
 albedo_color = Color(0.78, 0.8, 0.85, 1)

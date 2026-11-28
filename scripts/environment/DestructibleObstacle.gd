@@ -3,6 +3,8 @@ extends StaticBody3D
 
 ## Reusable destructible arena obstacle with hit flash and grid coordinate tracking.
 
+const CRATE_BREAK := preload("res://assets/vfx/vfx_crate_break_3x3.png")
+const BRICK_BREAK := preload("res://assets/vfx/vfx_brick_break_3x3.png")
 const FEEDBACK := preload("res://scripts/combat/CombatFeedback.gd")
 
 signal destroyed(obstacle: DestructibleObstacle)
@@ -54,7 +56,10 @@ func _on_damaged(_amount: float) -> void:
 
 
 func _on_died() -> void:
-	FEEDBACK.burst(get_parent(), global_position, _base_color, 7)
+	if drop_loot:
+		FEEDBACK.flipbook(get_parent(), global_position + Vector3.UP * 0.46, CRATE_BREAK, 1.2, 0.26)
+	else:
+		FEEDBACK.flipbook(get_parent(), global_position + Vector3.UP * 0.48, BRICK_BREAK, 1.5, 0.28)
 	FEEDBACK.sound(get_parent(), global_position, FEEDBACK.Cue.BREAK)
 	destroyed.emit(self)
 	queue_free()

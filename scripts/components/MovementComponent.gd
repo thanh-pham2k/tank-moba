@@ -27,7 +27,17 @@ func move(input_dir: Vector2, delta: float) -> void:
 	var direction := input_dir.limit_length()
 	var dir3 := Vector3(direction.x, 0.0, direction.y)
 	var response := acceleration if direction.length_squared() > 0.001 else braking
-	_body.velocity = _body.velocity.move_toward(dir3 * move_speed, response * delta)
+	var desired := dir3 * move_speed
+	var arena := _body.get_parent().get_parent() as Arena if _body.get_parent() != null else null
+	if arena != null and arena.layout_id > 0:
+		var kind := arena.terrain_for(_body as BaseTank)
+		if kind == MapGenerator.CellType.HAZARD and arena.layout_id == 2:
+			response *= 0.16
+		elif kind == MapGenerator.CellType.MUD:
+			desired *= 0.50
+		elif kind == MapGenerator.CellType.CONVEYOR:
+			desired += Vector3.RIGHT * 2.4
+	_body.velocity = _body.velocity.move_toward(desired, response * delta)
 	if dir3.length_squared() > 0.001:
 		if _chassis_visual != null:
 			var target_yaw := atan2(-dir3.x, -dir3.z)

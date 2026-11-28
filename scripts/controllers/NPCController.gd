@@ -17,6 +17,8 @@ enum AIState {
 }
 
 @export var tank: BaseTank
+var stationary := false
+
 @export var detection_radius: float = 17.0
 @export var attack_range: float = 12.0
 @export var preferred_min_range: float = 5.5
@@ -40,7 +42,7 @@ var _strafe_timer: float = 0.0
 var _stuck_timer: float = 0.0
 var _last_pos: Vector3 = Vector3.ZERO
 var _reposition_timer: float = 0.0
-var _intro_warning: Label3D
+var _intro_warning: Sprite3D
 
 
 func _ready() -> void:
@@ -61,16 +63,17 @@ func enable_intro_warning() -> void:
 	detection_radius = 8.0
 	attack_range = 5.5
 	aim_delay = 0.85
-	_intro_warning = Label3D.new()
-	_intro_warning.text = "!"
-	_intro_warning.modulate = Color(1.0, 0.74, 0.3)
-	_intro_warning.font_size = 44
-	_intro_warning.outline_size = 10
-	_intro_warning.pixel_size = 0.017
+	_intro_warning = Sprite3D.new()
+	_intro_warning.texture = preload("res://assets/ui/icon_tactical_aim_warning.png")
+	_intro_warning.pixel_size = 0.010
 	_intro_warning.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_intro_warning.position = Vector3(0.0, 1.5, 0.0)
 	_intro_warning.hide()
 	tank.add_child(_intro_warning)
+
+func is_showing_aim_warning() -> bool:
+	return _intro_warning != null and _intro_warning.visible
+
 
 
 func set_arena(arena_ref: Arena) -> void:
@@ -111,7 +114,16 @@ func _physics_process(delta: float) -> void:
 		_strafe_timer = randf_range(1.5, 2.8)
 
 	_path_recalc_timer -= delta
-	var has_los := dist <= detection_radius and _has_line_of_sight(target)
+	var sight_radius := detection_radius
+	if is_instance_valid(_arena) and _arena.layout_id == 1 and _arena.terrain_for(tank) == MapGenerator.CellType.HAZARD:
+		sight_radius *= 0.55
+	var has_los := dist <= sight_radius and _has_line_of_sight(target)
+
+	if stationary:
+		_aim_time = _aim_time + delta if has_los and dist <= attack_range else 0.0
+		if _aim_time > 0.0:
+			_do_attack(target, dist, (target.global_position - tank.global_position).normalized(), delta)
+		return
 
 	_aim_time = _aim_time + delta if has_los and dist <= attack_range else 0.0
 	# State transitions
@@ -189,7 +201,7 @@ func _do_attack(target: BaseTank, dist: float, dir_to_target: Vector3, delta: fl
 			move_vec -= dir_to_target * 0.6
 
 	var steered := _avoid_local_obstacles(move_vec.normalized())
-	tank.movement_component.move(Vector2(steered.x, steered.z), delta)
+	tank.movement_component.move(Vector2.ZERO if stationary else Vector2(steered.x, steered.z), delta)
 
 	if _aim_time >= aim_delay and _is_aimed_at_target(target) and _should_fire_at(target):
 		tank.weapon_component.fire()
@@ -199,7 +211,7 @@ func _do_retreat(target: BaseTank, dir_to_target: Vector3, delta: float) -> void
 	tank.weapon_component.aim_turret_at(target.global_position, delta)
 	var away := (-dir_to_target + Vector3(-dir_to_target.z, 0.0, dir_to_target.x) * 0.5 * _strafe_sign).normalized()
 	var steered := _avoid_local_obstacles(away)
-	tank.movement_component.move(Vector2(steered.x, steered.z), delta)
+	tank.movement_component.move(Vector2.ZERO if stationary else Vector2(steered.x, steered.z), delta)
 	if _aim_time >= aim_delay and _is_aimed_at_target(target) and _should_fire_at(target):
 		tank.weapon_component.fire()
 
@@ -208,7 +220,7 @@ func _do_reposition(delta: float) -> void:
 	var forward := -tank.chassis_visual.global_basis.z
 	var dir := forward.rotated(Vector3.UP, _strafe_sign * TAU / 3.0)
 	var steered := _avoid_local_obstacles(dir)
-	tank.movement_component.move(Vector2(steered.x, steered.z), delta)
+	tank.movement_component.move(Vector2.ZERO if stationary else Vector2(steered.x, steered.z), delta)
 
 
 func _move_along_path(goal: Vector3, delta: float, speed_ratio: float = 1.0) -> void:

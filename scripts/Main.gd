@@ -11,6 +11,7 @@ const ARENA_SCENE := preload("res://scenes/Arena.tscn")
 
 @onready var hud: HUD = $HUD
 
+var map_index := 0
 var arena: Arena
 var state: MatchState = MatchState.READY
 var _closing := false
@@ -23,6 +24,8 @@ func _ready() -> void:
 	hud.restart_requested.connect(restart_match)
 	hud.resume_requested.connect(toggle_pause)
 	hud.start_requested.connect(begin_match)
+	hud.map_selected.connect(_select_map)
+	hud.map_menu_requested.connect(_return_to_map_menu)
 	_start_match()
 	state = MatchState.READY
 	get_tree().paused = true
@@ -52,6 +55,21 @@ func close_game(exit_code: int = 0) -> void:
 	tree.quit(exit_code)
 
 
+func _select_map(index: int) -> void:
+	if state != MatchState.READY:
+		return
+	map_index = index
+	_start_match()
+	state = MatchState.READY
+	get_tree().paused = true
+	hud.set_ready(true)
+
+
+func _return_to_map_menu() -> void:
+	state = MatchState.READY
+	_select_map(map_index)
+
+
 func begin_match() -> void:
 	if state == MatchState.READY:
 		state = MatchState.PLAYING
@@ -75,7 +93,8 @@ func _start_match() -> void:
 		arena.queue_free()
 
 	arena = ARENA_SCENE.instantiate() as Arena
-	arena.intro_enabled = intro_enabled and not _intro_completed
+	arena.layout_id = map_index
+	arena.intro_enabled = map_index == 0 and intro_enabled and not _intro_completed
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(arena)
 	move_child(arena, 0)
@@ -88,7 +107,7 @@ func _start_match() -> void:
 	)
 	arena.player_energy_collected.connect(hud.show_pickup_notification)
 	if arena.intro_enabled and arena.total_enemies > 0:
-		hud.set_intro_hint("WASD to drive   •   Head up to the yellow pickup")
+		hud.set_intro_hint("WASD to drive   •   Drive up to the Rapid Fire pickup")
 		arena.player_energy_collected.connect(_on_intro_pickup)
 		arena.intro_completed.connect(_on_intro_completed)
 	arena.player_shield_changed.connect(hud.update_shield)
@@ -105,7 +124,7 @@ func _start_match() -> void:
 
 func _on_intro_pickup(energy: EnergyType, _summary: String) -> void:
 	if not _intro_completed and energy.kind == EnergyType.Kind.RAPID_FIRE:
-		hud.set_intro_hint("Follow the dirt road   •   Dodge when ! appears")
+		hud.set_intro_hint("Aim at the patrol   •   Dodge when ! appears")
 
 
 func _on_intro_completed() -> void:

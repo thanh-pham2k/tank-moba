@@ -137,7 +137,7 @@ BaseTank
 | **P6** | Production Asset, Texture & VFX Integration | Tích hợp asset theo Asset Spec sau khi xác nhận gameplay |
 | **P7** | Visual Polish, Optimization & Release | Tối ưu và hoàn thiện bản PvE |
 
-Các ý tưởng nhiều loại xe, Team Battle và Multiplayer MOBA thuộc phạm vi sau bản PvE.
+Các ý tưởng nhiều loại xe, Team Battle và Multiplayer MOBA thuộc phạm vi sau bản PvE. P8 hiện đã có tám Arena chọn được trong game. Xem [trạng thái P8–P14](../task/P8_P14_ROGUELITE_EXPANSION.md) và [ảnh từ Godot](VISUAL_QA.md#p8--eight-selectable-3d-arenas).
 
 ### V0.1 Implementation Checklist
 

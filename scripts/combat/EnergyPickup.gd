@@ -3,6 +3,7 @@ extends Area3D
 
 ## Collectible low-poly 3D Energy Pickup with floating/rotating feedback and duplicate protection.
 
+const COLLECT_VFX := preload("res://assets/vfx/vfx_energy_collect_3x3.png")
 const FEEDBACK := preload("res://scripts/combat/CombatFeedback.gd")
 
 signal collected(pickup: EnergyPickup, energy: EnergyType)
@@ -13,7 +14,7 @@ signal collected(pickup: EnergyPickup, energy: EnergyType)
 
 var _collected: bool = false
 var _time: float = 0.0
-var _base_y: float = 0.45
+var _base_y: float = 0.34
 
 
 func _ready() -> void:
@@ -100,23 +101,20 @@ func _apply_visual() -> void:
 	mat.albedo_color = energy_type.color
 	mat.emission_enabled = true
 	mat.emission = energy_type.color
-	mat.emission_energy_multiplier = 0.45
+	mat.emission_energy_multiplier = 0.26
 	mat.roughness = 0.35
 	mesh_instance.material_override = mat
 	var cross_arm := mesh_instance.get_node_or_null("CrossArm") as MeshInstance3D
 	if cross_arm != null:
 		cross_arm.material_override = mat
 	mesh_instance.rotation.x = PI * 0.38 if energy_type.kind in [EnergyType.Kind.PIERCING, EnergyType.Kind.BULLET_SPEED] else 0.0
-	mesh_instance.scale = Vector3.ONE * 1.35
-	var symbol := Label3D.new()
+	mesh_instance.scale = Vector3.ONE * 0.72
+	var symbol := Sprite3D.new()
 	symbol.name = "EnergySymbol"
 	symbol.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	symbol.no_depth_test = false
-	symbol.font_size = 28
-	symbol.outline_size = 8
-	symbol.pixel_size = 0.012
-	symbol.position.y = 1.05
-	symbol.text = ["RF", "SPD", "×3", "DMG", "VEL", "SH", "+", "PEN"][energy_type.kind]
+	symbol.texture = EnergyCatalog.icon_for(energy_type)
+	symbol.pixel_size = 0.009
+	symbol.position.y = 0.77
 	var previous := get_node_or_null("EnergySymbol")
 	if previous != null:
 		remove_child(previous)
@@ -146,7 +144,7 @@ func collect_by(tank: BaseTank) -> bool:
 	_collected = true
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
-	FEEDBACK.burst(tank.get_parent(), global_position, energy_type.color, 6)
+	FEEDBACK.flipbook(tank.get_parent(), global_position + Vector3.UP * 0.46, COLLECT_VFX, 1.05, 0.22, false, energy_type.color)
 	FEEDBACK.sound(tank.get_parent(), global_position, FEEDBACK.Cue.PICKUP)
 	tank.collect_energy(energy_type)
 	collected.emit(self, energy_type)

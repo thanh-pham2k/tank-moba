@@ -1,7 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_bush_low_detail.png" id="bush_tex"]
+
 [sub_resource type="StandardMaterial3D" id="Leaves"]
-albedo_color = Color(0.33, 0.59, 0.17, 1)
+albedo_color = Color(0.84, 0.90, 0.76, 1)
+albedo_texture = ExtResource("bush_tex")
+uv1_triplanar = true
+uv1_scale = Vector3(1.6, 1.6, 1.6)
 roughness = 0.91
 [sub_resource type="SphereMesh" id="Leaf"]
 radius = 0.23

@@ -31,9 +31,96 @@ const TERRAIN_TEXTURES := [
 		preload("res://assets/textures/tex_packed_dirt_c.png"),
 	],
 ]
-const LOW_BUSH_TEXTURE := preload("res://assets/textures/tex_prop_bush_low.png")
-const DENSE_BUSH_TEXTURE := preload("res://assets/textures/tex_prop_bush_dense.png")
+const ROAD_EDGE_MASKS: Array[Texture2D] = [
+	preload("res://assets/textures/mask_edge_straight.png"),
+	preload("res://assets/textures/mask_edge_wavy.png"),
+	preload("res://assets/textures/mask_edge_broken.png"),
+	preload("res://assets/textures/mask_grass_intrusion_small.png"),
+	preload("res://assets/textures/mask_grass_intrusion_cluster.png"),
+	preload("res://assets/textures/mask_dirt_intrusion.png"),
+]
+const LOW_BUSH_TEXTURE := preload("res://assets/textures/tex_prop_bush_low_detail.png")
+const DENSE_BUSH_TEXTURE := preload("res://assets/textures/tex_prop_bush_dense_detail.png")
+const TREE_NEEDLE_TEXTURE := preload("res://assets/textures/tex_p8_green_frontier_needle_clusters.png")
+const SWAMP_BARK_TEXTURE := preload("res://assets/textures/tex_p8_toxic_swamp_roots_and_bark.png")
+const SWAMP_REEDS_TEXTURE := preload("res://assets/textures/tex_p8_toxic_swamp_reeds_surface.png")
 
+const BIOME_STONE := preload("res://assets/textures/tex_rocky_ground_a.png")
+const BIOME_SAND := preload("res://assets/textures/tex_supply_dirt.png")
+const BIOME_PAVING := preload("res://assets/textures/tex_fortress_paving.png")
+const BIOME_MUD := preload("res://assets/textures/tex_bare_earth.png")
+const BIOME_SURFACE := preload("res://scripts/Arena/BiomeSurface.gdshader")
+const TEX_DESERT_MINE_FACE := preload("res://assets/textures/tex_p8_desert_outpost_mine_face.png")
+const TEX_CITY_PLASTER := preload("res://assets/textures/tex_p8_abandoned_city_facade_plaster.png")
+const TEX_CITY_MASONRY := preload("res://assets/textures/tex_p8_abandoned_city_facade_masonry.png")
+const TEX_CITY_BREACH := preload("res://assets/textures/tex_p8_abandoned_city_breach_panel.png")
+const P8_BIOME_TEXTURES := {
+	0: {
+		"cover": preload("res://assets/textures/tex_p8_green_frontier_mossy_slate_top.png"),
+		"boundary": preload("res://assets/textures/tex_p8_green_frontier_mossy_boundary_stone.png"),
+	},
+	1: {
+		"grass": preload("res://assets/textures/tex_p8_desert_outpost_compact_sand.png"),
+		"forest": preload("res://assets/textures/tex_p8_desert_outpost_canyon_rubble.png"),
+		"road": preload("res://assets/textures/tex_p8_desert_outpost_outpost_paving.png"),
+		"hazard": preload("res://assets/textures/tex_p8_desert_outpost_dune_ripples.png"),
+		"cover": preload("res://assets/textures/tex_p8_desert_outpost_sandstone_top.png"),
+		"boundary": preload("res://assets/textures/tex_p8_desert_outpost_sandstone_strata.png"),
+	},
+	2: {
+		"grass": preload("res://assets/textures/tex_p8_frozen_valley_powder_snow.png"),
+		"forest": preload("res://assets/textures/tex_p8_frozen_valley_snow_gravel.png"),
+		"road": preload("res://assets/textures/tex_p8_frozen_valley_snow_track.png"),
+		"hazard": preload("res://assets/textures/tex_p8_frozen_valley_ice_lake.png"),
+		"cover": preload("res://assets/textures/tex_p8_frozen_valley_switchback_rock.png"),
+		"boundary": preload("res://assets/textures/tex_p8_frozen_valley_frosted_border.png"),
+	},
+	3: {
+		"grass": preload("res://assets/textures/tex_p8_industrial_zone_service_floor.png"),
+		"forest": preload("res://assets/textures/tex_p8_industrial_zone_drain_grate.png"),
+		"road": preload("res://assets/textures/tex_p8_industrial_zone_loading_paving.png"),
+		"hazard": preload("res://assets/textures/tex_p8_industrial_zone_conveyor_tread.png"),
+		"cover": preload("res://assets/textures/tex_p8_industrial_zone_machine_shell.png"),
+		"boundary": preload("res://assets/textures/tex_p8_industrial_zone_machine_shell.png"),
+	},
+	4: {
+		"grass": preload("res://assets/textures/tex_p8_volcanic_wasteland_basalt_ground.png"),
+		"forest": preload("res://assets/textures/tex_p8_volcanic_wasteland_black_gravel.png"),
+		"road": preload("res://assets/textures/tex_p8_volcanic_wasteland_arena_paving.png"),
+		"hazard": preload("res://assets/textures/tex_p8_volcanic_wasteland_lava_albedo.png"),
+		"cover": preload("res://assets/textures/tex_p8_volcanic_wasteland_basalt_top.png"),
+		"boundary": preload("res://assets/textures/tex_p8_volcanic_wasteland_basalt_side.png"),
+	},
+	5: {
+		"grass": preload("res://assets/textures/tex_p8_abandoned_city_sidewalk_concrete.png"),
+		"forest": preload("res://assets/textures/tex_p8_abandoned_city_roof_gravel.png"),
+		"road": preload("res://assets/textures/tex_p8_abandoned_city_road_asphalt.png"),
+		"hazard": preload("res://assets/textures/tex_p8_abandoned_city_roundabout_stone.png"),
+		"cover": preload("res://assets/textures/tex_p8_abandoned_city_facade_cut_concrete.png"),
+		"boundary": preload("res://assets/textures/tex_p8_abandoned_city_facade_cut_concrete.png"),
+	},
+	6: {
+		"grass": preload("res://assets/textures/tex_p8_toxic_swamp_dry_bank.png"),
+		"forest": preload("res://assets/textures/tex_p8_toxic_swamp_slow_mud.png"),
+		"road": preload("res://assets/textures/tex_p8_toxic_swamp_wet_shore.png"),
+		"hazard": preload("res://assets/textures/tex_p8_toxic_swamp_toxic_pool.png"),
+		"cover": preload("res://assets/textures/tex_p8_toxic_swamp_swamp_stone.png"),
+		"boundary": preload("res://assets/textures/tex_p8_toxic_swamp_swamp_stone.png"),
+	},
+	7: {
+		"grass": preload("res://assets/textures/tex_p8_iron_fortress_approach_paving.png"),
+		"forest": preload("res://assets/textures/tex_p8_iron_fortress_service_bulkhead.png"),
+		"road": preload("res://assets/textures/tex_p8_iron_fortress_yard_paving.png"),
+		"hazard": preload("res://assets/textures/tex_p8_iron_fortress_gate_safety.png"),
+		"cover": preload("res://assets/textures/tex_p8_iron_fortress_rampart_shell.png"),
+		"boundary": preload("res://assets/textures/tex_p8_iron_fortress_rampart_shell.png"),
+	},
+}
+
+const DRUM_SCENE := preload("res://scenes/environment/ExplosiveDrum.tscn")
+const GATE_SCENE := preload("res://scenes/environment/FortressGate.tscn")
+const CITY_FACADE_SCENE := preload("res://scenes/environment/CityFacade.tscn")
+const CITY_FACADE_MESHES := preload("res://scripts/environment/CityFacade.gd")
 const BOUNDARY_SCENE := preload("res://scenes/environment/BoundaryWall.tscn")
 const BRICK_SCENE := preload("res://scenes/environment/BrickWall.tscn")
 const CRATE_SCENE := preload("res://scenes/environment/WoodenCrate.tscn")
@@ -72,6 +159,16 @@ var _alive_enemies: int = 0
 var _astar: AStarGrid2D
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _half_offset: float = 40.0
+const BIOMES := preload("res://scripts/Arena/BiomeLayouts.gd")
+const BIOME_DRESSING := preload("res://scripts/Arena/BiomeDressing.gd")
+
+var layout_id := 0
+var _hazard_tick := 0.0
+var _biome_cover_material: StandardMaterial3D
+var _city_facade_meshes: Array[ArrayMesh] = []
+var _mine_timers: Dictionary = {}
+var _mine_markers: Dictionary = {}
+var _arena_generation := 0
 var _map_data: MapGenerator.MapData
 var _foliage: Dictionary = {}
 var _concealment_label: Label3D
@@ -101,14 +198,35 @@ func build_arena(override_size: int = -1, override_enemies: int = -1, override_s
 	player_tank = null
 
 	_intro_enemy = null
-	var data := MapGenerator.generate(map_size, enemy_count, map_seed, intro_enabled and enemy_count > 0)
+	var data: MapGenerator.MapData
+	if layout_id == 0:
+		data = MapGenerator.generate(map_size, enemy_count, map_seed, intro_enabled and enemy_count > 0)
+	else:
+		data = BIOMES.generate(layout_id, map_size, enemy_count, map_seed)
+	_arena_generation += 1
+	_mine_timers.clear()
+	_mine_markers.clear()
+	_hazard_tick = 0.0
 	_map_data = data
 	map_size = data.size
 	_half_offset = float(data.size) * 0.5 - 0.5
 
+	_biome_cover_material = null
+	_city_facade_meshes.clear()
+	if layout_id == 5:
+		_city_facade_meshes = CITY_FACADE_MESHES.build_variants()
+	if layout_id > 0:
+		_biome_cover_material = StandardMaterial3D.new()
+		_biome_cover_material.albedo_color = Color(0.92, 0.92, 0.92)
+		_biome_cover_material.albedo_texture = P8_BIOME_TEXTURES[layout_id]["cover"]
+		_biome_cover_material.uv1_triplanar = true
+		_biome_cover_material.roughness = 0.85
 	_setup_astar(data)
 	_build_ground_multimeshes(data)
 	_build_obstacles(data)
+	BIOME_DRESSING.build(ground_root, data, layout_id, map_seed)
+	if layout_id == 1:
+		_add_sand_gusts(data)
 	_spawn_initial_pickups(data)
 	_spawn_player(grid_to_world(data.player_spawn))
 
@@ -132,6 +250,51 @@ func build_arena(override_size: int = -1, override_enemies: int = -1, override_s
 	if player_tank != null:
 		player_health_changed.emit(player_tank.health_component.current_hp, player_tank.health_component.max_hp)
 		player_progression_changed.emit()
+
+
+func terrain_for(tank: BaseTank) -> int:
+	var cell := world_to_grid(tank.global_position)
+	return _map_data.get_cell(cell.x, cell.y)
+
+
+func _physics_process(delta: float) -> void:
+	if layout_id == 0:
+		return
+	_hazard_tick += delta
+	var damage_tick := _hazard_tick >= 0.25
+	if damage_tick:
+		_hazard_tick -= 0.25
+	var tanks := enemy_tanks.duplicate()
+	tanks.append(player_tank)
+	for tank in tanks:
+		if not is_instance_valid(tank) or not tank.is_alive():
+			continue
+		var cell := world_to_grid(tank.global_position)
+		var kind := _map_data.get_cell(cell.x, cell.y)
+		if kind == MapGenerator.CellType.HAZARD and layout_id in [4, 6] and damage_tick:
+			tank.take_damage(5.0 if layout_id == 4 else 3.0)
+		elif kind == MapGenerator.CellType.MINE and not _mine_timers.has(cell):
+			_mine_timers[cell] = 0.65
+			CombatFeedback.flash_ground(ground_root, grid_to_world(cell), 1.35, 0.65)
+	for cell: Vector2i in _mine_timers.keys():
+		_mine_timers[cell] -= delta
+		if _mine_timers[cell] <= 0.0:
+			_mine_timers.erase(cell)
+			_mine_markers[cell].queue_free()
+			_mine_markers.erase(cell)
+			_map_data.set_cell(cell.x, cell.y, MapGenerator.CellType.GRASS)
+			_astar.set_point_weight_scale(cell, 1.0)
+			navigation_updated.emit()
+			_blast(grid_to_world(cell), 1.35, 28.0)
+
+
+func _blast(center: Vector3, radius: float, damage: float) -> void:
+	CombatFeedback.burst(ground_root, center, Color("#f4ac48"), 10)
+	var tanks := enemy_tanks.duplicate()
+	tanks.append(player_tank)
+	for tank in tanks:
+		if is_instance_valid(tank) and tank.is_alive() and tank.global_position.distance_to(center) < radius:
+			tank.take_damage(damage)
 
 
 func _clear_children(node: Node) -> void:
@@ -164,6 +327,8 @@ func _setup_astar(data: MapGenerator.MapData) -> void:
 			var c := data.get_cell(x, z)
 			if MapGenerator.is_solid(c):
 				_astar.set_point_solid(Vector2i(x, z), true)
+			elif layout_id > 0 and (c == MapGenerator.CellType.MINE or (c == MapGenerator.CellType.HAZARD and layout_id in [4, 6])):
+				_astar.set_point_weight_scale(Vector2i(x, z), 7.0)
 
 
 func find_path(from_world: Vector3, to_world: Vector3) -> Array[Vector3]:
@@ -200,6 +365,23 @@ func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 		for x in range(data.size):
 			var cell := Vector2i(x, z)
 			var terrain := MapGenerator.terrain_at(data, cell)
+			if layout_id > 0:
+				var kind := data.get_cell(x, z)
+				terrain = MapGenerator.Terrain.GRASS
+				match kind:
+					MapGenerator.CellType.DIRT, MapGenerator.CellType.BRIDGE:
+						terrain = MapGenerator.Terrain.ROAD
+					MapGenerator.CellType.MUD: terrain = MapGenerator.Terrain.FOREST
+					MapGenerator.CellType.HAZARD, MapGenerator.CellType.CONVEYOR:
+						terrain = MapGenerator.Terrain.ROCKY
+				if layout_id == 2 and kind == MapGenerator.CellType.GRASS:
+					for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+						var edge := cell + step
+						if data.get_cell(edge.x, edge.y) == MapGenerator.CellType.HAZARD:
+							terrain = MapGenerator.Terrain.FOREST
+							break
+				batches[terrain].append(grid_to_world(cell))
+				continue
 			if terrain_texture_preview and not MapGenerator.is_solid(data.get_cell(x, z)):
 				var variant := posmod(hash(cell + seeded_offset), TERRAIN_TEXTURES[terrain].size())
 				preview_batches[terrain][variant].append(grid_to_world(cell))
@@ -207,16 +389,43 @@ func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 				batches[terrain].append(grid_to_world(cell))
 	var colors := [Color(0.20, 0.36, 0.24), Color(0.15, 0.29, 0.19),
 		Color(0.30, 0.32, 0.28), Color(0.48, 0.37, 0.23)]
-	var texture_tints := [Color(0.78, 0.78, 0.76), Color(0.70, 0.74, 0.71),
+	if layout_id > 0:
+		colors = BIOMES.PALETTES[layout_id]
+	var texture_tints: Array[Color] = [Color(0.78, 0.78, 0.76), Color(0.70, 0.74, 0.71),
 		Color(0.76, 0.76, 0.76), Color(0.68, 0.65, 0.62)]
 	for i in range(colors.size()):
 		var cells: Array[Vector3] = []
 		cells.assign(batches[i])
 		var name_prefix: String = ["Grass", "Forest", "Rocky", "Road"][i]
-		_add_ground_batch(name_prefix, cells, colors[i])
+		var surface: Texture2D
+		var tint: Color = colors[i]
+		var terrain_material: ShaderMaterial
+		if layout_id > 0:
+			var p8_tex: Dictionary = P8_BIOME_TEXTURES[layout_id]
+			var tex_keys := ["grass", "forest", "hazard", "road"]
+			surface = p8_tex[tex_keys[i]]
+			tint = Color(0.92, 0.92, 0.92)
+			if layout_id == 2:
+				var snow_tints := [Color(0.68, 0.76, 0.86), Color(0.60, 0.74, 0.84), Color(0.62, 0.78, 0.94), Color(0.90, 0.95, 1.0)]
+				tint = snow_tints[i]
+			elif layout_id == 6 and i == MapGenerator.Terrain.ROCKY:
+				tint = Color(0.78, 0.88, 0.72)
+			terrain_material = ShaderMaterial.new()
+			terrain_material.shader = BIOME_SURFACE
+			terrain_material.set_shader_parameter("biome", layout_id)
+			terrain_material.set_shader_parameter("use_surface_tex", true)
+			terrain_material.set_shader_parameter("surface_tex", surface)
+			terrain_material.set_shader_parameter("tex_scale", 0.75 if layout_id == 3 and i == MapGenerator.Terrain.ROCKY else 0.55)
+			terrain_material.set_shader_parameter("tint_color", Vector3(tint.r, tint.g, tint.b))
+			if layout_id == 2 and i != MapGenerator.Terrain.ROCKY:
+				terrain_material.set_shader_parameter("snow_surface", i)
+		_add_ground_batch(name_prefix, cells, tint, surface, terrain_material)
 		for variant in range(preview_batches[i].size()):
 			_add_ground_batch(name_prefix + "Tile%d" % variant, preview_batches[i][variant],
 				texture_tints[i], TERRAIN_TEXTURES[i][variant])
+
+	if terrain_texture_preview and layout_id == 0:
+		_add_road_fringes(data, texture_tints)
 
 	# A visible verge gives the camera space to show tanks against the wall.
 	var verge := MeshInstance3D.new()
@@ -230,7 +439,82 @@ func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 	ground_root.add_child(verge)
 
 
-func _add_ground_batch(batch_name: String, positions: Array[Vector3], color: Color, texture: Texture2D = null) -> void:
+func _add_road_fringes(data: MapGenerator.MapData, tints: Array[Color]) -> void:
+	var forest := Vector2(MapGenerator.FOREST_CENTER) * data.size / 80.0
+	var clearing := Vector2(39, 37) * data.size / 80.0
+	var radius := data.size * 0.18
+	var masks: Array[Image] = []
+	for texture in ROAD_EDGE_MASKS:
+		var mask := texture.get_image()
+		if mask.is_compressed():
+			mask.decompress()
+		masks.append(mask)
+	for terrain: int in [MapGenerator.Terrain.GRASS, MapGenerator.Terrain.FOREST]:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var has_edges := false
+		for z in range(1, data.size - 1):
+			for x in range(1, data.size - 1):
+				var cell := Vector2i(x, z)
+				if data.get_cell(x, z) != MapGenerator.CellType.DIRT:
+					continue
+				var point := Vector2(cell)
+				if minf(point.distance_to(forest), point.distance_to(clearing)) > radius:
+					continue
+				var origin := grid_to_world(cell) + Vector3.UP * 0.006
+				for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					var adjacent := cell + direction
+					if data.get_cell(adjacent.x, adjacent.y) != MapGenerator.CellType.GRASS or MapGenerator.terrain_at(data, adjacent) != terrain:
+						continue
+					has_edges = true
+					var outward := Vector3(direction.x, 0.0, direction.y)
+					var side := outward.cross(Vector3.UP) * 0.5
+					var edge := origin + outward * 0.5
+					var depth := 0.18 + 0.025 * posmod(hash(adjacent), 5)
+					var outer := edge - outward * depth
+					var mask := masks[posmod(hash(cell * 7 + direction), masks.size())]
+					_emit_masked_fringe(surface, origin, edge, outer, side, mask, masks[0])
+		if not has_edges:
+			continue
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = TERRAIN_TEXTURES[terrain][0]
+		material.albedo_color = tints[terrain]
+		material.roughness = 0.92
+		material.vertex_color_use_as_albedo = true
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var fringe := MeshInstance3D.new()
+		fringe.mesh = surface.commit()
+		fringe.material_override = material
+		fringe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ground_root.add_child(fringe)
+
+
+func _emit_masked_fringe(surface: SurfaceTool, origin: Vector3, edge: Vector3,
+		outer: Vector3, side: Vector3, mask: Image, straight: Image) -> void:
+	const COLUMNS := 8
+	const ROWS := 5
+	for row in range(ROWS):
+		for column in range(COLUMNS):
+			for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.ONE,
+					Vector2i.ZERO, Vector2i.ONE, Vector2i.DOWN]:
+				var u := float(column + corner.x) / COLUMNS
+				var v := float(row + corner.y) / ROWS
+				var x := roundi(u * (mask.get_width() - 1))
+				var y := roundi(v * (mask.get_height() - 1))
+				var blend := smoothstep(0.0, 0.2, minf(u, 1.0 - u))
+				var alpha := lerpf(straight.get_pixel(straight.get_width() >> 1, y).r, mask.get_pixel(x, y).r, blend)
+				if v == 0.0 or v == 1.0:
+					alpha = 1.0 - v
+				var vertex := edge.lerp(outer, v) + side * (2.0 * u - 1.0)
+				surface.set_normal(Vector3.UP)
+				surface.set_uv(Vector2(vertex.x - origin.x, vertex.z - origin.z) + Vector2(0.5, 0.5))
+				surface.set_color(Color(1.0, 1.0, 1.0, alpha))
+				surface.add_vertex(vertex)
+
+
+func _add_ground_batch(batch_name: String, positions: Array[Vector3], color: Color,
+		texture: Texture2D = null, surface_material: Material = null) -> void:
 	if positions.is_empty():
 		return
 	var mm_inst := MultiMeshInstance3D.new()
@@ -241,11 +525,11 @@ func _add_ground_batch(batch_name: String, positions: Array[Vector3], color: Col
 	mat.albedo_color = color
 	mat.roughness = 0.92
 	var cell_y := -0.05
-	if texture != null:
+	if texture != null or surface_material != null:
 		var tile := PlaneMesh.new()
 		tile.size = Vector2.ONE
 		mat.albedo_texture = texture
-		tile.material = mat
+		tile.material = surface_material if surface_material != null else mat
 		mm.mesh = tile
 		cell_y = 0.0
 	else:
@@ -262,13 +546,22 @@ func _add_ground_batch(batch_name: String, positions: Array[Vector3], color: Col
 
 
 func _build_obstacles(data: MapGenerator.MapData) -> void:
+	var boundary_positions: Array[Vector3] = []
+	var structure_positions: Array[Vector3] = []
+	var cliff_positions: Array[Vector3] = []
 	for z in range(data.size):
 		for x in range(data.size):
 			var cell := Vector2i(x, z)
 			var pos := grid_to_world(cell)
 			match data.get_cell(x, z):
 				MapGenerator.CellType.BOUNDARY:
-					_spawn_static_obs(BOUNDARY_SCENE, pos)
+					boundary_positions.append(pos)
+				MapGenerator.CellType.STRUCTURE:
+					structure_positions.append(pos)
+				MapGenerator.CellType.CLIFF:
+					cliff_positions.append(pos)
+				MapGenerator.CellType.GATE:
+					_spawn_destructible(CITY_FACADE_SCENE if layout_id == 5 else GATE_SCENE, pos, cell)
 				MapGenerator.CellType.ROCK:
 					_spawn_terrain(ROCK_SCENES[_decoration_rng.randi_range(0, ROCK_SCENES.size() - 1)], pos, false, true)
 				MapGenerator.CellType.TREE:
@@ -278,21 +571,141 @@ func _build_obstacles(data: MapGenerator.MapData) -> void:
 				MapGenerator.CellType.BUSH:
 					_spawn_terrain(BUSH_SCENE, pos, false, false)
 				MapGenerator.CellType.BRICK:
-					_spawn_destructible(BRICK_SCENE, pos, cell)
+					_spawn_destructible(CITY_FACADE_SCENE if layout_id == 5 else BRICK_SCENE, pos, cell)
+				MapGenerator.CellType.MINE:
+					_mark_mine(pos)
+				MapGenerator.CellType.EXPLOSIVE:
+					_spawn_destructible(DRUM_SCENE, pos, cell)
 				MapGenerator.CellType.CRATE:
 					_spawn_destructible(CRATE_SCENE, pos, cell)
 
+	_build_boundary(boundary_positions)
+	BIOME_DRESSING.build_structures(obstacles_root, structure_positions, layout_id)
+	BIOME_DRESSING.build_cliffs(obstacles_root, cliff_positions, layout_id)
 
-func _spawn_static_obs(scene: PackedScene, pos: Vector3) -> void:
-	var node := scene.instantiate()
-	node.position = pos
-	obstacles_root.add_child(node)
+func _mark_mine(pos: Vector3) -> void:
+	var marker := Node3D.new()
+	marker.position = pos
+	var base := MeshInstance3D.new()
+	var base_mesh := CylinderMesh.new()
+	base_mesh.top_radius = 0.28
+	base_mesh.bottom_radius = 0.34
+	base_mesh.height = 0.08
+	base_mesh.radial_segments = 10
+	var base_mat := StandardMaterial3D.new()
+	base_mat.albedo_color = Color("#3a241a")
+	base_mat.roughness = 0.85
+	base_mesh.material = base_mat
+	base.mesh = base_mesh
+	base.position.y = 0.04
+	marker.add_child(base)
+	var cap := MeshInstance3D.new()
+	var cap_mesh := CylinderMesh.new()
+	cap_mesh.top_radius = 0.25
+	cap_mesh.bottom_radius = 0.25
+	cap_mesh.height = 0.02
+	cap_mesh.radial_segments = 12
+	var cap_mat := StandardMaterial3D.new()
+	cap_mat.albedo_texture = TEX_DESERT_MINE_FACE
+	cap_mat.albedo_color = Color(0.98, 0.96, 0.92)
+	cap_mat.roughness = 0.78
+	cap_mesh.material = cap_mat
+	cap.mesh = cap_mesh
+	cap.position.y = 0.085
+	marker.add_child(cap)
+	ground_root.add_child(marker)
+	_mine_markers[world_to_grid(pos)] = marker
+
+
+func _add_sand_gusts(data: MapGenerator.MapData) -> void:
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.95, 0.81, 0.58, 0.24)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(2.6, 0.14)
+	plane.material = material
+	for y in range(2, data.size - 1, 3):
+		for x in range(2, data.size - 1, 4):
+			if data.get_cell(x, y) != MapGenerator.CellType.HAZARD:
+				continue
+			var streak := MeshInstance3D.new()
+			streak.mesh = plane
+			streak.position = grid_to_world(Vector2i(x, y)) + Vector3.UP * 0.11
+			streak.rotation.y = 0.22
+			streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ground_root.add_child(streak)
+			var animation := streak.create_tween().set_loops()
+			animation.tween_property(streak, "position:x", streak.position.x + 1.7, 0.8)
+			animation.tween_property(streak, "position:x", streak.position.x, 0.0)
+
+
+func _add_cover_landmark(node: Node3D, pos: Vector3) -> void:
+	var cell := world_to_grid(pos)
+	if layout_id not in [2, 3, 7] or (cell.x + cell.y) % 4 != 0:
+		return
+	var detail := MeshInstance3D.new()
+	if layout_id == 2:
+		var shard := CylinderMesh.new()
+		shard.top_radius = 0.08
+		shard.bottom_radius = 0.42
+		shard.height = 1.45
+		shard.radial_segments = 5
+		shard.material = _biome_cover_material
+		detail.mesh = shard
+		detail.position.y = 0.78
+	else:
+		var block := BoxMesh.new()
+		block.size = Vector3(0.78, 0.68, 0.78)
+		block.material = _biome_cover_material
+		detail.mesh = block
+		detail.position.y = 0.85
+	# Stationary detail sits on an already solid cell.
+	node.add_child(detail)
+
+
+func _build_boundary(positions: Array[Vector3]) -> void:
+	if positions.is_empty():
+		return
+	var template := BOUNDARY_SCENE.instantiate() as StaticBody3D
+	for child in template.get_children():
+		var visual := child as MeshInstance3D
+		if visual == null:
+			continue
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = visual.mesh
+		multimesh.instance_count = positions.size()
+		for index in range(positions.size()):
+			var placement := visual.transform
+			placement.origin += positions[index]
+			multimesh.set_instance_transform(index, placement)
+		var batch := MultiMeshInstance3D.new()
+		batch.multimesh = multimesh
+		batch.material_override = visual.material_override
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = P8_BIOME_TEXTURES[layout_id]["boundary"]
+		material.uv1_triplanar = true
+		material.albedo_color = Color(0.84, 0.84, 0.86) if visual.name == &"ArmoredCap" else Color(0.92, 0.92, 0.92)
+		material.roughness = 0.90
+		batch.material_override = material
+		ground_root.add_child(batch)
+		visual.free()
+	for pos in positions:
+		var boundary := template.duplicate(Node.DUPLICATE_GROUPS) as StaticBody3D
+		boundary.position = pos
+		obstacles_root.add_child(boundary)
+	template.free()
 
 
 func _spawn_terrain(scene: PackedScene, pos: Vector3, tall: bool, rock: bool) -> void:
 	var node := scene.instantiate() as Node3D
 	node.position = pos
 	obstacles_root.add_child(node)
+	if rock and _biome_cover_material != null:
+		for part in node.get_children():
+			if part is MeshInstance3D:
+				part.material_override = _biome_cover_material
 	var angle := _decoration_rng.randf_range(0.0, TAU)
 	var foliage_material := StandardMaterial3D.new()
 	var green := Color(0.18, 0.41, 0.15) if tall else Color(0.35, 0.53, 0.15)
@@ -300,10 +713,25 @@ func _spawn_terrain(scene: PackedScene, pos: Vector3, tall: bool, rock: bool) ->
 		green = Color(0.26, 0.46, 0.17)
 	var tint_variation := _decoration_rng.randf_range(0.0, 0.1)
 	foliage_material.albedo_color = green.lightened(tint_variation)
-	if scene == BUSH_SCENE or scene == DENSE_BUSH_SCENE:
-		foliage_material.albedo_texture = LOW_BUSH_TEXTURE if scene == BUSH_SCENE else DENSE_BUSH_TEXTURE
-		foliage_material.albedo_color = Color(0.77, 0.82, 0.69).lightened(tint_variation)
+	if scene == TREE_SCENE:
+		foliage_material.albedo_texture = TREE_NEEDLE_TEXTURE
+		foliage_material.albedo_color = Color(0.88, 0.94, 0.84).lightened(tint_variation)
 		foliage_material.uv1_triplanar = true
+		foliage_material.uv1_scale = Vector3(1.6, 1.6, 1.6)
+		if layout_id == 6:
+			var trunk := node.get_node_or_null("Trunk") as MeshInstance3D
+			if trunk != null:
+				var bark_mat := StandardMaterial3D.new()
+				bark_mat.albedo_texture = SWAMP_BARK_TEXTURE
+				bark_mat.uv1_triplanar = true
+				bark_mat.uv1_scale = Vector3(1.8, 1.8, 1.8)
+				bark_mat.roughness = 0.92
+				trunk.material_override = bark_mat
+	elif scene == BUSH_SCENE or scene == DENSE_BUSH_SCENE:
+		foliage_material.albedo_texture = SWAMP_REEDS_TEXTURE if layout_id == 6 else (LOW_BUSH_TEXTURE if scene == BUSH_SCENE else DENSE_BUSH_TEXTURE)
+		foliage_material.albedo_color = Color(0.82, 0.88, 0.74).lightened(tint_variation)
+		foliage_material.uv1_triplanar = true
+		foliage_material.uv1_scale = Vector3(1.6, 1.6, 1.6)
 	var faded_material: StandardMaterial3D
 	if tall:
 		faded_material = foliage_material.duplicate()
@@ -325,6 +753,8 @@ func _spawn_terrain(scene: PackedScene, pos: Vector3, tall: bool, rock: bool) ->
 			mesh.material_override = foliage_material
 		if tall:
 			_foliage[mesh] = [foliage_material, faded_material]
+	if rock and _biome_cover_material != null:
+		_add_cover_landmark(node, pos)
 
 
 func is_concealed(tank: BaseTank) -> bool:
@@ -360,11 +790,37 @@ func _spawn_destructible(scene: PackedScene, pos: Vector3, cell: Vector2i) -> vo
 	var obs := scene.instantiate() as DestructibleObstacle
 	obs.position = pos
 	obs.grid_cell = cell
+	if scene == CITY_FACADE_SCENE:
+		var is_gate := _map_data.get_cell(cell.x, cell.y) == MapGenerator.CellType.GATE
+		var style := posmod(cell.x * 11 + cell.y * 7, _city_facade_meshes.size())
+		if is_gate:
+			style = 0
+		var facade_mesh := obs.get_node("MeshInstance3D") as MeshInstance3D
+		facade_mesh.mesh = _city_facade_meshes[style]
+		var facade_mat := StandardMaterial3D.new()
+		facade_mat.vertex_color_use_as_albedo = true
+		facade_mat.albedo_color = Color(0.92, 0.92, 0.92)
+		var brick_block := ((cell.x / 3 + cell.y / 3) % 2) == 1
+		facade_mat.albedo_texture = TEX_CITY_BREACH if is_gate else (TEX_CITY_MASONRY if brick_block else TEX_CITY_PLASTER)
+		facade_mat.uv1_triplanar = true
+		facade_mat.roughness = 0.94
+		facade_mesh.material_override = facade_mat
 	obs.destroyed.connect(_on_obstacle_destroyed)
 	obstacles_root.add_child(obs)
 
 
 func _on_obstacle_destroyed(obs: DestructibleObstacle) -> void:
+	var cell := obs.grid_cell
+	if _map_data.get_cell(cell.x, cell.y) == MapGenerator.CellType.EXPLOSIVE:
+		CombatFeedback.flash_ground(ground_root, obs.global_position, 2.6, 0.4)
+		var blast_position := obs.global_position
+		var warning := ground_root.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		warning.tween_interval(0.4)
+		var generation := _arena_generation
+		warning.tween_callback(func():
+			if generation == _arena_generation:
+				_blast(blast_position, 2.6, 26.0)
+		)
 	if _astar != null and _astar.is_in_bounds(obs.grid_cell.x, obs.grid_cell.y):
 		_astar.set_point_solid(obs.grid_cell, false)
 		_map_data.set_cell(obs.grid_cell.x, obs.grid_cell.y, MapGenerator.CellType.DIRT)
@@ -422,13 +878,20 @@ func _spawn_patrol(index: int) -> BaseTank:
 	for cell in _map_data.enemy_patrols[index]:
 		patrol_world.append(grid_to_world(cell))
 	return _spawn_enemy(grid_to_world(_map_data.enemy_spawns[index]), patrol_world,
-		index == MapGenerator.FORTRESS_PATROL_INDEX)
+		(index == total_enemies - 1 if layout_id > 0 else index == MapGenerator.FORTRESS_PATROL_INDEX))
 
 
 func _spawn_enemy(pos: Vector3, patrol_points: Array[Vector3], fortress: bool) -> BaseTank:
 	var enemy := ENEMY_SCENE.instantiate() as BaseTank
 	if fortress and fortress_stats != null:
 		enemy.stats = fortress_stats
+		enemy.armor_texture = preload("res://assets/textures/tex_armor_fortress.png")
+		enemy.top_textures = [
+			preload("res://assets/textures/tex_tank_fortress_hull_refined_top.png"),
+			preload("res://assets/textures/tex_tank_fortress_turret_refined_top.png"),
+			preload("res://assets/textures/tex_tank_fortress_track_guard_refined_top.png"),
+		]
+		enemy.role_decal = preload("res://assets/textures/decal_role_fortress.png")
 		enemy.team_color = Color(0.75, 0.25, 0.12)
 	enemy.position = pos
 	entities_root.add_child(enemy)
@@ -436,6 +899,7 @@ func _spawn_enemy(pos: Vector3, patrol_points: Array[Vector3], fortress: bool) -
 	if ctrl != null:
 		ctrl.set_arena(self)
 		ctrl.set_patrol_points(patrol_points)
+		ctrl.stationary = _map_data.fixed_patrols.has(world_to_grid(pos))
 	enemy_tanks.append(enemy)
 	enemy.died.connect(_on_enemy_died)
 	return enemy

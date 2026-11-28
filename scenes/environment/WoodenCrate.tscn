@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/environment/DestructibleObstacle.gd" id="1_destr"]
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_crate_timber.png" id="p6_surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_crate_timber_detail.png" id="p6_surface"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crate"]
 albedo_color = Color(0.84, 0.77, 0.69, 1)
@@ -18,8 +18,10 @@ uv1_triplanar = true
 roughness = 0.91
 
 [sub_resource type="StandardMaterial3D" id="Brace"]
-albedo_color = Color(0.51, 0.27, 0.105, 1)
-roughness = 0.91
+albedo_color = Color(0.68, 0.45, 0.25, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.88
 
 [sub_resource type="BoxMesh" id="FrameRail"]
 size = Vector3(0.1, 0.13, 0.86)

@@ -1,3 +1,4 @@
+class_name CombatFeedback
 extends RefCounted
 
 enum Cue { FIRE, HIT, BREAK, PICKUP }
@@ -19,6 +20,25 @@ static func sound(parent: Node3D, position: Vector3, cue: Cue) -> void:
 	player.global_position = position
 	player.finished.connect(player.queue_free)
 	player.play()
+
+
+static func flipbook(parent: Node3D, position: Vector3, texture: Texture2D, width: float, duration: float, finish_when_paused: bool = false, tint: Color = Color.WHITE) -> void:
+	var effect := Sprite3D.new()
+	effect.texture = texture
+	effect.modulate = tint
+	effect.hframes = 3
+	effect.vframes = 3
+	effect.pixel_size = width / (texture.get_width() / 3.0)
+	effect.rotation.x = -PI * 0.5
+	effect.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(effect)
+	effect.global_position = position
+	var animation := effect.create_tween()
+	if finish_when_paused:
+		animation.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	animation.tween_property(effect, "frame", 8, duration * 8.0 / 9.0)
+	animation.tween_interval(duration / 9.0)
+	animation.tween_callback(effect.queue_free)
 
 
 static func burst(parent: Node3D, position: Vector3, color: Color, count: int) -> void:
@@ -67,3 +87,18 @@ static func _make_sound(cue: Cue) -> AudioStreamWAV:
 	clip.mix_rate = SAMPLE_RATE
 	clip.data = samples
 	return clip
+
+static func flash_ground(parent: Node3D, position: Vector3, radius: float, duration: float) -> void:
+	var ring := TorusMesh.new()
+	ring.inner_radius = radius - 0.08
+	ring.outer_radius = radius
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color("#ffd35c")
+	ring.material = material
+	var marker := MeshInstance3D.new()
+	marker.mesh = ring
+	parent.add_child(marker)
+	marker.global_position = position + Vector3.UP * 0.08
+	var warning := marker.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	warning.tween_callback(marker.queue_free).set_delay(duration)

@@ -13,6 +13,8 @@ Quy trình tạo và chuẩn hóa asset theo batch (`inbox/ → assets/ → arch
 
 ## 1. Luồng xử lý 3 bước (Inbox → Assets → Archive)
 
+`docs/asset_prompts/` dành cho prompt tạo ảnh. Prompt sound effect đặt trong `docs/sfx_prompts/` và lưu vào `archive/sfx_prompts/` sau khi batch âm thanh được adapt.
+
 1. **Tạo batch vào `inbox/`:**
    - Viết prompt theo từng pack trong `docs/asset_prompts/<nn>_<pack_name>.md`.
    - Sinh ảnh pack (nhiều sub-assets xếp theo lưới đều nhau) vào `inbox/<pack_name>.png`.
@@ -26,6 +28,12 @@ Quy trình tạo và chuẩn hóa asset theo batch (`inbox/ → assets/ → arch
    - Sau khi adapt xong, di chuyển **cả file raw asset** từ `inbox/` sang `archive/` **và file prompt đã dùng** từ `docs/asset_prompts/` sang `archive/asset_prompts/` để giữ `docs/` và `inbox/` luôn gọn, đồng thời tránh Godot import trùng.
 
 ---
+
+### Điều kiện lưu trữ sau khi adapt
+
+- Chỉ chuyển ảnh nguồn khỏi `inbox/` sau khi pipeline đã ghi đủ file đầu ra. Atlas P6 chuyển vào `archive/p6_atlases/`. Ảnh chưa nhận diện hoặc xử lý lỗi giữ ở `inbox/`.
+- Prompt nhiều ảnh chuyển sang `archive/asset_prompts/` khi tất cả ảnh nguồn đã adapt thành công, kể cả khi được giao qua nhiều lượt. Prompt còn thiếu ảnh hoặc chưa có cấu hình giữ ở `docs/asset_prompts/`.
+- Khi thêm bộ mới vào `tools/adapt_assets.py`, đăng ký nhóm tên file nguồn tương ứng trong `PROMPT_SOURCES`. Cập nhật liên kết Markdown khi chuyển prompt có đường dẫn tương đối. Phiên bản archive trùng tên được giữ riêng.
 
 ## 2. Quy chuẩn viết Prompt theo Batch (`docs/asset_prompts/`)
 

@@ -3,6 +3,9 @@ extends Node3D
 
 ## Fast ray-swept low-poly projectile with optional piercing and duplicate-hit protection.
 
+const ARMOR_IMPACT := preload("res://assets/vfx/vfx_armor_hit_3x3.png")
+const SHIELD_IMPACT := preload("res://assets/vfx/vfx_shield_impact_3x3.png")
+const STONE_IMPACT := preload("res://assets/vfx/vfx_shell_impact_stone_3x3.png")
 const FEEDBACK := preload("res://scripts/combat/CombatFeedback.gd")
 
 const PLAYER_COLOR := Color(0.48, 0.95, 1.0)
@@ -89,7 +92,10 @@ func _handle_hit(collider: Object, hit_pos: Vector3) -> bool:
 		_despawn()
 		return true
 
-	FEEDBACK.burst(get_parent(), hit_pos - Vector3.UP * 0.30, ENEMY_COLOR if team == 1 else PLAYER_COLOR, 3)
+	if collider is DestructibleObstacle and collider.drop_loot:
+		FEEDBACK.burst(get_parent(), hit_pos - Vector3.UP * 0.30, ENEMY_COLOR if team == 1 else PLAYER_COLOR, 3)
+	elif not collider is BaseTank:
+		FEEDBACK.flipbook(get_parent(), hit_pos + Vector3.UP * 0.13, STONE_IMPACT, 0.85, 0.17)
 	FEEDBACK.sound(get_parent(), hit_pos, FEEDBACK.Cue.HIT)
 
 	# Indestructible walls/rocks always stop projectiles (even piercing ones)
@@ -101,7 +107,9 @@ func _handle_hit(collider: Object, hit_pos: Vector3) -> bool:
 	var cid := collider.get_instance_id()
 	if not _hit_ids.has(cid):
 		_hit_ids[cid] = true
-		if collider.has_method("take_damage"):
+		if collider is BaseTank:
+			_show_tank_impact(collider.take_damage(damage, team), hit_pos)
+		elif collider.has_method("take_damage"):
 			collider.take_damage(damage, team)
 
 	if pierce_remaining > 0:
@@ -113,6 +121,15 @@ func _handle_hit(collider: Object, hit_pos: Vector3) -> bool:
 	global_position = hit_pos
 	_despawn()
 	return true
+
+
+func _show_tank_impact(result: BaseTank.HitResult, hit_pos: Vector3) -> void:
+	var center := hit_pos + Vector3.UP * 0.24
+	match result:
+		BaseTank.HitResult.DAMAGED:
+			FEEDBACK.flipbook(get_parent(), center, ARMOR_IMPACT, 0.78, 0.14)
+		BaseTank.HitResult.SHIELDED:
+			FEEDBACK.flipbook(get_parent(), center, SHIELD_IMPACT, 0.90, 0.19)
 
 
 func _despawn() -> void:

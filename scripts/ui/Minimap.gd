@@ -3,6 +3,12 @@ extends Control
 
 ## Top-left tactical minimap rendering terrain, destructibles, pickups, enemies, and player.
 
+const BIOMES := preload("res://scripts/Arena/BiomeLayouts.gd")
+const FINAL_ENEMY := preload("res://assets/ui/icon_map_final_enemy.png")
+const ENEMY_CONTACT := preload("res://assets/ui/icon_map_enemy_contact.png")
+const ENERGY_CONTACT := preload("res://assets/ui/icon_map_energy_contact.png")
+const PLAYER_HEADING := preload("res://assets/ui/icon_map_player_heading.png")
+
 @export var enemy_reveal_radius := 19.0
 @export var energy_reveal_radius := 15.0
 @export var reveal_last_enemy := true
@@ -36,23 +42,40 @@ func _rebuild_static_map() -> void:
 	_map_size = data.size
 	var img := Image.create(_map_size, _map_size, false, Image.FORMAT_RGBA8)
 
+	var palette: Array = BIOMES.PALETTES[_arena.layout_id]
 	for z in range(_map_size):
 		for x in range(_map_size):
 			var c := data.get_cell(x, z)
 			var col := Color(0.16, 0.36, 0.18, 0.92) # Grass
+			if not palette.is_empty():
+				col = palette[0].darkened(0.18)
 			match c:
 				MapGenerator.CellType.DIRT:
-					col = Color(0.46, 0.36, 0.22, 0.92)
+					col = Color(0.46, 0.36, 0.22, 0.92) if palette.is_empty() else palette[3]
+				MapGenerator.CellType.BRIDGE:
+					col = Color("#caba98")
+				MapGenerator.CellType.MUD:
+					col = palette[1]
+				MapGenerator.CellType.HAZARD, MapGenerator.CellType.CONVEYOR:
+					col = palette[2]
+				MapGenerator.CellType.MINE, MapGenerator.CellType.EXPLOSIVE:
+					col = Color("#ffd35c")
 				MapGenerator.CellType.BOUNDARY:
 					col = Color(0.10, 0.12, 0.16, 1.0)
 				MapGenerator.CellType.ROCK:
 					col = Color(0.38, 0.42, 0.46, 1.0)
+				MapGenerator.CellType.STRUCTURE:
+					col = Color("#323b48")
+				MapGenerator.CellType.CLIFF:
+					col = BIOMES.COVER_TINTS[_arena.layout_id].darkened(0.23)
 				MapGenerator.CellType.DENSE_BUSH:
 					col = Color(0.28, 0.49, 0.30)
 				MapGenerator.CellType.TREE:
 					col = Color(0.08, 0.23, 0.14)
 				MapGenerator.CellType.BRICK:
 					col = Color(0.76, 0.36, 0.18)
+				MapGenerator.CellType.GATE:
+					col = Color("#d99b45")
 				MapGenerator.CellType.CRATE:
 					col = Color(0.66, 0.46, 0.24)
 			img.set_pixel(x, z, col)
@@ -87,7 +110,7 @@ func _draw() -> void:
 			if p is EnergyPickup and _within_range(p.global_position, energy_reveal_radius):
 				var mp := _world_to_minimap(p.global_position)
 				var pcol: Color = p.energy_type.color if p.energy_type != null else Color.YELLOW
-				draw_circle(mp, 2.6, pcol)
+				draw_texture_rect(ENERGY_CONTACT, Rect2(mp - Vector2.ONE * 3, Vector2.ONE * 6), false, pcol)
 
 	# Draw Enemy Tanks (Red)
 	for e in _arena.enemy_tanks:
@@ -96,14 +119,18 @@ func _draw() -> void:
 			if not reveal and (_arena.is_concealed(e) or not _within_range(e.global_position, enemy_reveal_radius)):
 				continue
 			var me := _world_to_minimap(e.global_position)
-			draw_circle(me, 3.8, Color(0.95, 0.2, 0.22, 1.0))
+			var extent := 12.0 if reveal else 8.0
+			draw_texture_rect(FINAL_ENEMY if reveal else ENEMY_CONTACT, Rect2(me - Vector2.ONE * extent * 0.5, Vector2.ONE * extent), false)
 
 	# Draw Player Tank (Blue/Cyan) + Aim Line
 	if _arena.player_tank != null and is_instance_valid(_arena.player_tank) and _arena.player_tank.is_alive():
 		var mp := _world_to_minimap(_arena.player_tank.global_position)
 		var aim := _arena.player_tank.weapon_component.get_aim_direction()
 		draw_line(mp, mp + Vector2(aim.x, aim.z) * 10.0, Color(0.55, 0.9, 1.0, 1.0), 2.0)
-		draw_circle(mp, 4.4, Color(0.2, 0.65, 1.0, 1.0))
+		var hull_direction := -_arena.player_tank.chassis_visual.global_basis.z
+		draw_set_transform(mp, Vector2(hull_direction.x, hull_direction.z).angle() + PI * 0.5)
+		draw_texture_rect(PLAYER_HEADING, Rect2(-5, -5, 10, 10), false)
+		draw_set_transform(Vector2.ZERO)
 
 	# Draw Camera viewport box
 	if _arena.camera != null:

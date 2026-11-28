@@ -6,12 +6,13 @@ extends Node
 signal fired(projectile: Node3D)
 
 const FEEDBACK := preload("res://scripts/combat/CombatFeedback.gd")
+const MUZZLE_FLASH_DURATION := 0.12
 const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 
 var _owner_body: CharacterBody3D
 var _turret: Node3D
 var _muzzle: Marker3D
-var _muzzle_flash: MeshInstance3D
+var _muzzle_flash: Sprite3D
 var _stats: TankStats
 var _progression: TankProgressionComponent
 var _cooldown_timer: float = 0.0
@@ -26,7 +27,7 @@ func setup(
 	muzzle: Marker3D,
 	stats: TankStats,
 	progression: TankProgressionComponent = null,
-	muzzle_flash: MeshInstance3D = null
+	muzzle_flash: Sprite3D = null
 ) -> void:
 	_owner_body = owner_body
 	_turret = turret
@@ -50,8 +51,10 @@ func _process(delta: float) -> void:
 		_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
-		if _flash_timer <= 0.0 and _muzzle_flash != null:
-			_muzzle_flash.visible = false
+		if _muzzle_flash != null:
+			_muzzle_flash.visible = _flash_timer > 0.0
+			var progress := 1.0 - _flash_timer / MUZZLE_FLASH_DURATION
+			_muzzle_flash.frame = mini(8, int(progress * 9.0))
 
 
 func aim_turret_at(world_point: Vector3, delta: float, instant: bool = false) -> void:
@@ -134,8 +137,9 @@ func fire() -> Node3D:
 			first_proj = proj
 
 	if _muzzle_flash != null:
+		_muzzle_flash.frame = 0
 		_muzzle_flash.visible = true
-		_flash_timer = 0.06
+		_flash_timer = MUZZLE_FLASH_DURATION
 
 	if _barrel != null:
 		_barrel.position = _barrel_rest + Vector3.BACK * 0.12

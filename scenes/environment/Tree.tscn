@@ -1,16 +1,25 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_tree_bark.png" id="p6_surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_p8_green_frontier_pine_bark.png" id="p6_surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_p8_green_frontier_needle_clusters.png" id="canopy_tex"]
 
 [sub_resource type="CylinderShape3D" id="Shape"]
 radius = 0.42
 height = 1.05
 
 [sub_resource type="StandardMaterial3D" id="Bark"]
-albedo_color = Color(0.84, 0.76, 0.66, 1)
+albedo_color = Color(0.88, 0.82, 0.74, 1)
 albedo_texture = ExtResource("p6_surface")
 uv1_triplanar = true
-roughness = 0.95
+uv1_scale = Vector3(1.8, 1.8, 1.8)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Canopy"]
+albedo_color = Color(0.92, 0.96, 0.88, 1)
+albedo_texture = ExtResource("canopy_tex")
+uv1_triplanar = true
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+roughness = 0.88
 
 [sub_resource type="CylinderMesh" id="Trunk"]
 material = SubResource("Bark")
@@ -20,6 +29,7 @@ height = 0.85
 radial_segments = 7
 
 [sub_resource type="SphereMesh" id="Crown"]
+material = SubResource("Canopy")
 radius = 0.43
 height = 0.58
 radial_segments = 8

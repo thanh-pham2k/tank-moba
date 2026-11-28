@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/DestructibleObstacle.gd" id="facade"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="health"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1, 0.9, 1)
+
+[sub_resource type="StandardMaterial3D" id="material"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.73, 0.74, 0.73, 1)
+roughness = 0.96
+
+[node name="CityFacade" type="StaticBody3D" groups=["destructible"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("facade")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+material_override = SubResource("material")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("shape")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")

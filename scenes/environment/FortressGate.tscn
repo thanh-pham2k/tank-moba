@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/DestructibleObstacle.gd" id="obstacle"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="health"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_p8_iron_fortress_gate_plate.png" id="steel"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_p8_iron_fortress_gate_safety.png" id="safety"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1, 1.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="plate"]
+albedo_color = Color(0.85, 0.88, 0.92, 1)
+albedo_texture = ExtResource("steel")
+uv1_triplanar = true
+roughness = 0.80
+
+[sub_resource type="StandardMaterial3D" id="seam"]
+albedo_color = Color(0.18, 0.23, 0.29, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+albedo_color = Color(0.96, 0.92, 0.86, 1)
+albedo_texture = ExtResource("safety")
+uv1_triplanar = true
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="panel"]
+size = Vector3(0.97, 1.14, 0.93)
+
+[sub_resource type="BoxMesh" id="rail"]
+size = Vector3(1, 0.14, 1)
+material = SubResource("seam")
+
+[sub_resource type="BoxMesh" id="marker"]
+size = Vector3(0.08, 0.026, 0.59)
+material = SubResource("warning")
+
+[node name="FortressGate" type="StaticBody3D" groups=["destructible"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("obstacle")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.57, 0)
+mesh = SubResource("panel")
+material_override = SubResource("plate")
+
+[node name="Rail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.17, 0)
+mesh = SubResource("rail")
+
+[node name="WarningStripe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.253, 0)
+rotation = Vector3(0, 0.58, 0)
+mesh = SubResource("marker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("shape")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")

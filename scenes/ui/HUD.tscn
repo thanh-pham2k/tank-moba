@@ -2,44 +2,134 @@
 
 [ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/Minimap.gd" id="2_minimap"]
-[ext_resource type="Script" path="res://scripts/ui/Crosshair.gd" id="3_crosshair"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_panel_status.png" id="tex_status"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_panel_pickup_toast.png" id="tex_toast"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_panel_modal.png" id="tex_modal"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_button_normal.png" id="tex_button_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_button_hover.png" id="tex_button_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_button_pressed.png" id="tex_button_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_bar_track.png" id="tex_health_track"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_bar_health_fill.png" id="tex_health_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_bar_shield_fill.png" id="tex_shield_fill"]
+
+[ext_resource type="Texture2D" path="res://assets/branding/tank_chaos_logo.png" id="tex_game_logo"]
+
+[ext_resource type="Script" path="res://scripts/ui/MapConceptGallery.gd" id="concept_gallery"]
+
+[sub_resource type="StyleBoxTexture" id="Style_status"]
+texture = ExtResource("tex_status")
+texture_margin_left = 15.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 15.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
-bg_color = Color(0.045, 0.065, 0.08, 0.91)
+
+[sub_resource type="StyleBoxTexture" id="Style_toast"]
+texture = ExtResource("tex_toast")
+texture_margin_left = 15.0
+content_margin_left = 12.0
+texture_margin_top = 13.0
+content_margin_top = 8.0
+texture_margin_right = 15.0
+content_margin_right = 12.0
+texture_margin_bottom = 13.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Style_modal"]
+texture = ExtResource("tex_modal")
+texture_margin_left = 17.0
+content_margin_left = 12.0
+texture_margin_top = 15.0
+content_margin_top = 8.0
+texture_margin_right = 17.0
+content_margin_right = 12.0
+texture_margin_bottom = 15.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Style_button_normal"]
+texture = ExtResource("tex_button_normal")
+texture_margin_left = 14.0
+content_margin_left = 12.0
+texture_margin_top = 10.0
+content_margin_top = 6.0
+texture_margin_right = 14.0
+content_margin_right = 12.0
+texture_margin_bottom = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_button_hover"]
+texture = ExtResource("tex_button_hover")
+texture_margin_left = 14.0
+content_margin_left = 12.0
+texture_margin_top = 10.0
+content_margin_top = 6.0
+texture_margin_right = 14.0
+content_margin_right = 12.0
+texture_margin_bottom = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_button_pressed"]
+texture = ExtResource("tex_button_pressed")
+texture_margin_left = 14.0
+content_margin_left = 12.0
+texture_margin_top = 10.0
+content_margin_top = 6.0
+texture_margin_right = 14.0
+content_margin_right = 12.0
+texture_margin_bottom = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_health_track"]
+texture = ExtResource("tex_health_track")
+texture_margin_left = 8.0
+content_margin_left = 0.0
+texture_margin_top = 3.0
+content_margin_top = 0.0
+texture_margin_right = 8.0
+content_margin_right = 0.0
+texture_margin_bottom = 3.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="Style_health_fill"]
+texture = ExtResource("tex_health_fill")
+texture_margin_left = 8.0
+content_margin_left = 0.0
+texture_margin_top = 3.0
+content_margin_top = 0.0
+texture_margin_right = 8.0
+content_margin_right = 0.0
+texture_margin_bottom = 3.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="Style_shield_fill"]
+texture = ExtResource("tex_shield_fill")
+texture_margin_left = 8.0
+content_margin_left = 0.0
+texture_margin_top = 3.0
+content_margin_top = 0.0
+texture_margin_right = 8.0
+content_margin_right = 0.0
+texture_margin_bottom = 3.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="Style_button_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.43, 0.80, 1.0, 0.9)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_track"]
-bg_color = Color(0.18, 0.23, 0.27, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
-bg_color = Color(0.39, 0.83, 0.58, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
-
-[node name="Crosshair" type="Control" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3_crosshair")
 
 [node name="Minimap" type="Control" parent="."]
 offset_left = 16.0
@@ -53,7 +143,7 @@ script = ExtResource("2_minimap")
 offset_left = 196.0
 offset_top = 14.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+theme_override_styles/panel = SubResource("Style_status")
 
 [node name="Stats" type="VBoxContainer" parent="StatusPanel"]
 layout_mode = 2
@@ -74,8 +164,8 @@ custom_minimum_size = Vector2(90, 10)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_health_track")
-theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+theme_override_styles/background = SubResource("Style_health_track")
+theme_override_styles/fill = SubResource("Style_health_fill")
 show_percentage = false
 
 [node name="EnemyLabel" type="Label" parent="StatusPanel/Stats/HPBox"]
@@ -91,11 +181,27 @@ scroll_active = false
 autowrap_mode = 0
 theme_override_font_sizes/normal_font_size = 14
 
-[node name="ShieldLabel" type="Label" parent="StatusPanel/Stats"]
+[node name="ShieldRow" type="HBoxContainer" parent="StatusPanel/Stats"]
 visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ShieldLabel" type="Label" parent="StatusPanel/Stats/ShieldRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.53, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 14
+
+[node name="ShieldBar" type="ProgressBar" parent="StatusPanel/Stats/ShieldRow"]
+custom_minimum_size = Vector2(76, 10)
+max_value = 0.01
+step = 0.01
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_health_track")
+theme_override_styles/fill = SubResource("Style_shield_fill")
+show_percentage = false
 
 [node name="ToastPanel" type="PanelContainer" parent="."]
 visible = false
@@ -109,9 +215,23 @@ offset_top = -64.0
 offset_bottom = -24.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+theme_override_styles/panel = SubResource("Style_toast")
 
-[node name="ToastLabel" type="Label" parent="ToastPanel"]
+[node name="Content" type="HBoxContainer" parent="ToastPanel"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="ToastPanel/Content"]
+visible = false
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ToastLabel" type="Label" parent="ToastPanel/Content"]
 layout_mode = 2
 horizontal_alignment = 1
 
@@ -127,7 +247,7 @@ offset_top = -112.0
 offset_bottom = -72.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+theme_override_styles/panel = SubResource("Style_modal")
 
 [node name="Hint" type="Label" parent="IntroPanel"]
 layout_mode = 2
@@ -143,23 +263,105 @@ offset_left = -210.0
 offset_top = -68.0
 offset_right = 210.0
 offset_bottom = 68.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+theme_override_styles/panel = SubResource("Style_modal")
 
 [node name="VBox" type="VBoxContainer" parent="ReadyPanel"]
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 10
 
+[node name="GameLogo" type="TextureRect" parent="ReadyPanel/VBox"]
+custom_minimum_size = Vector2(284, 63)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("tex_game_logo")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Controls" type="Label" parent="ReadyPanel/VBox"]
 layout_mode = 2
 horizontal_alignment = 1
-text = "WASD to drive   •   Your tank aims and fires automatically"
+text = "WASD to drive   •   Mouse to aim   •   Hold Space to fire"
 
 [node name="Start" type="Button" parent="ReadyPanel/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 custom_minimum_size = Vector2(160, 40)
 text = "Start match"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")
+
+[node name="MapConcepts" type="Button" parent="ReadyPanel/VBox"]
+custom_minimum_size = Vector2(160, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Choose map"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")
+
+[node name="MapConceptGallery" type="PanelContainer" parent="."]
+visible = false
+anchor_left = 0.12
+anchor_top = 0.06
+anchor_right = 0.88
+anchor_bottom = 0.94
+theme_override_styles/panel = SubResource("Style_modal")
+script = ExtResource("concept_gallery")
+
+[node name="Content" type="VBoxContainer" parent="MapConceptGallery"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="MapConceptGallery/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="Preview" type="TextureRect" parent="MapConceptGallery/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Description" type="Label" parent="MapConceptGallery/Content"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Status" type="Label" parent="MapConceptGallery/Content"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Choose an arena, then press Start match"
+
+[node name="Navigation" type="HBoxContainer" parent="MapConceptGallery/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Previous" type="Button" parent="MapConceptGallery/Content/Navigation"]
+layout_mode = 2
+text = "Previous"
+
+[node name="Position" type="Label" parent="MapConceptGallery/Content/Navigation"]
+layout_mode = 2
+
+[node name="Next" type="Button" parent="MapConceptGallery/Content/Navigation"]
+layout_mode = 2
+text = "Next"
+
+[node name="Select" type="Button" parent="MapConceptGallery/Content/Navigation"]
+layout_mode = 2
+text = "Select map"
+
+[node name="Back" type="Button" parent="MapConceptGallery/Content/Navigation"]
+layout_mode = 2
+text = "Back"
 
 [node name="ResultPanel" type="PanelContainer" parent="."]
 visible = false
@@ -174,6 +376,7 @@ offset_right = 190.0
 offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("Style_modal")
 
 [node name="VBox" type="VBoxContainer" parent="ResultPanel"]
 layout_mode = 2
@@ -198,6 +401,20 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
 text = "Restart"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")
+
+[node name="ChooseArena" type="Button" parent="ResultPanel/VBox"]
+custom_minimum_size = Vector2(160, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Map menu"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")
 
 [node name="PausePanel" type="PanelContainer" parent="."]
 visible = false
@@ -212,6 +429,7 @@ offset_right = 160.0
 offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("Style_modal")
 
 [node name="VBox" type="VBoxContainer" parent="PausePanel"]
 layout_mode = 2
@@ -229,9 +447,27 @@ custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Resume"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")
 
 [node name="PauseRestartButton" type="Button" parent="PausePanel/VBox"]
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Restart"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")
+
+[node name="ChooseArena" type="Button" parent="PausePanel/VBox"]
+custom_minimum_size = Vector2(160, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Map menu"
+theme_override_styles/normal = SubResource("Style_button_normal")
+theme_override_styles/hover = SubResource("Style_button_hover")
+theme_override_styles/pressed = SubResource("Style_button_pressed")
+theme_override_styles/focus = SubResource("Style_button_focus")

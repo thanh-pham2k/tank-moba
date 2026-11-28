@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/DestructibleObstacle.gd" id="obstacle"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="health"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_p8_industrial_zone_drum_body.png" id="drum_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/tex_p8_industrial_zone_safety_plate.png" id="band_tex"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 0.78
+radius = 0.40
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+albedo_texture = ExtResource("drum_tex")
+uv1_triplanar = true
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.96, 0.92, 0.85, 1)
+albedo_texture = ExtResource("band_tex")
+uv1_triplanar = true
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="drum"]
+top_radius = 0.36
+bottom_radius = 0.38
+height = 0.76
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="rim"]
+top_radius = 0.40
+bottom_radius = 0.40
+height = 0.09
+radial_segments = 8
+
+[node name="ExplosiveDrum" type="StaticBody3D" groups=["destructible"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("obstacle")
+max_hp = 30.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.38, 0)
+mesh = SubResource("drum")
+material_override = SubResource("paint")
+
+[node name="SafetyBand" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.67, 0)
+mesh = SubResource("rim")
+material_override = SubResource("band")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.39, 0)
+shape = SubResource("shape")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")

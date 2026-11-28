@@ -3,6 +3,7 @@ extends SceneTree
 ## Comprehensive automated headless gameplay verification for Tank Chaos P5.
 
 const MAIN_SCENE := preload("res://scenes/Main.tscn")
+const BIOME_LAYOUTS := preload("res://scripts/Arena/BiomeLayouts.gd")
 
 var _failures: Array[String] = []
 
@@ -28,10 +29,31 @@ func _initialize() -> void:
 	call_deferred("_run_all_tests")
 
 
+func _aim_cursor(arena: Arena, point: Vector3) -> void:
+	point.y = arena.player_tank.turret.global_position.y
+	var motion := InputEventMouseMotion.new()
+	motion.position = arena.camera.unproject_position(point)
+	root.push_input(motion, true)
+
+
 func _test_intro() -> void:
 	var main := MAIN_SCENE.instantiate() as Main
 	root.add_child(main)
 	_assert(not main.hud.intro_panel.visible, "Intro hint waits for Start")
+	var preview_button := main.hud.get_node("ReadyPanel/VBox/MapConcepts") as Button
+	var gallery := main.hud.concept_gallery as PanelContainer
+	preview_button.pressed.emit()
+	_assert(gallery.visible and not main.hud.ready_panel.visible and main.state == Main.MatchState.READY,
+		"Viewing concepts preserves the ready state")
+	var previous := gallery.get_node("Content/Navigation/Previous") as Button
+	var next := gallery.get_node("Content/Navigation/Next") as Button
+	var title := gallery.get_node("Content/Title") as Label
+	previous.pressed.emit()
+	_assert(title.text == "Iron Fortress", "Gallery wraps to the eighth concept")
+	next.pressed.emit()
+	_assert(title.text == "Green Frontier", "Gallery wraps back to the first concept")
+	(gallery.get_node("Content/Navigation/Back") as Button).pressed.emit()
+	_assert(not gallery.visible and main.hud.ready_panel.visible, "Back restores the start menu")
 	main.begin_match()
 	var arena := main.arena
 	_assert(arena.enemy_tanks.size() == 1 and arena.get_alive_enemy_count() == 5,
@@ -50,6 +72,10 @@ func _test_intro() -> void:
 	Input.action_release("move_up")
 	_assert(player.progression_component.rapid_fire_level == 1 and "shoots faster" in main.hud.toast_label.text,
 		"Driving straight with W collects Rapid Fire and explains its effect")
+	_assert(main.hud.toast_icon.visible and main.hud.toast_icon.texture == EnergyCatalog.icon_for(
+		EnergyCatalog.create(EnergyType.Kind.RAPID_FIRE)), "Pickup notification uses the matching Energy icon")
+	main.hud.show_toast("Arena open", Color.WHITE)
+	_assert(not main.hud.toast_icon.visible, "A text-only toast clears the previous Energy icon")
 
 	var patrol := arena.enemy_tanks[0]
 	var npc := patrol.get_node("NPCController") as NPCController
@@ -62,6 +88,7 @@ func _test_intro() -> void:
 		await physics_frame
 		if not is_instance_valid(patrol) or not patrol.is_alive():
 			break
+		_aim_cursor(arena, patrol.global_position)
 		var offset := patrol.position - player.position
 		# Approach on the west side of the cover using normal input actions.
 		if player.position.z > patrol.position.z + 4.0:
@@ -159,11 +186,28 @@ func _run_all_tests() -> void:
 	var first_layout := MapGenerator.generate(80, 5, 41)
 	_assert(first_layout.grid == MapGenerator.generate(80, 5, 41).grid
 		and first_layout.grid != MapGenerator.generate(80, 5, 42).grid, "Terrain varies by seed and reproduces the same layout")
+	for layout in range(1, BIOME_LAYOUTS.LAYOUTS.size()):
+		for side in [40, 80, 100]:
+			for seed_value in [123, 20261127, 1234]:
+				var data := BIOME_LAYOUTS.generate(layout, side, 5, seed_value)
+				var points := data.enemy_spawns.duplicate()
+				for route: Array in data.enemy_patrols:
+					points.append_array(route)
+				for pickup: Dictionary in data.pickup_spawns:
+					points.append(pickup.cell)
+				var walkable := not MapGenerator.is_solid(data.get_cell(data.player_spawn.x, data.player_spawn.y))
+				for point in points:
+					var kind := data.get_cell(point.x, point.y)
+					walkable = walkable and not MapGenerator.is_solid(kind)
+					if layout in [4, 6]:
+						walkable = walkable and kind != MapGenerator.CellType.HAZARD
+				_assert(walkable and _terrain_is_connected(data),
+					"Map %d walkable grid, NPC routes and Energy connect (%d, seed %d)" % [layout + 1, side, seed_value])
 
 	# 4. Player Movement & Independent Turret Rotation
 	var player: BaseTank = arena.player_tank
 	var ctrl: PlayerController = player.get_node("PlayerController") as PlayerController
-	_assert(ctrl.auto_fire_enabled and ctrl.auto_focus_enabled, "Auto aim and auto fire are the defaults")
+	_assert(ctrl.auto_fire_enabled and ctrl.auto_focus_enabled, "Cursor-based automatic fire is enabled by default")
 	ctrl.auto_fire_enabled = false
 	ctrl.auto_focus_enabled = false
 	var p_start := player.global_position
@@ -233,8 +277,20 @@ func _run_all_tests() -> void:
 	player.collect_energy(EnergyCatalog.create(EnergyType.Kind.MULTI_SHOT)) # test cap at Lv.2
 	_assert(prog.multi_shot_level == 2 and prog.get_projectile_count() == 5, "Multi-Shot capped at Lv.2 (5-way)")
 
+	var hull_top := player.chassis_mesh.get_surface_override_material(1) as StandardMaterial3D
+	var turret_top := player.turret_mesh.get_surface_override_material(1) as StandardMaterial3D
+	var track := player.get_node("Visual/Chassis/Tracks/TrackLeft") as MeshInstance3D
+	var track_top := track.get_surface_override_material(1) as StandardMaterial3D
+	_assert(hull_top.albedo_texture == player.top_textures[0] and turret_top.albedo_texture == player.top_textures[1]
+		and track_top.albedo_texture == player.top_textures[2], "Each tank face has its own top texture")
+
 	# Repair clamped to max_hp
-	player.take_damage(40.0, 1)
+	_assert(player.take_damage(40.0, 1) == BaseTank.HitResult.DAMAGED, "Hostile hit reports armor damage")
+	_assert(hull_top.albedo_texture == null and turret_top.albedo_texture == null
+		and track_top.albedo_texture == player.top_textures[2], "Hit flash affects armor faces and preserves track texture")
+	await _step_physics(8)
+	_assert(hull_top.albedo_texture == player.top_textures[0] and turret_top.albedo_texture == player.top_textures[1],
+		"Hit flash restores the face-specific armor textures")
 	var hp_after_hit := player.health_component.current_hp
 	player.collect_energy(EnergyCatalog.create(EnergyType.Kind.REPAIR))
 	_assert(player.health_component.current_hp > hp_after_hit, "Repair restores HP")
@@ -245,12 +301,17 @@ func _run_all_tests() -> void:
 	# Shield blocks damage while active
 	player.collect_energy(EnergyCatalog.create(EnergyType.Kind.SHIELD))
 	_assert(prog.has_shield(), "Shield activates on pickup")
+	_assert(main.hud.shield_row.visible and is_equal_approx(main.hud.shield_bar.max_value, 5.0),
+		"Shield bar shows the active duration")
 	var hp_shielded := player.health_component.current_hp
-	player.take_damage(50.0, 1)
+	_assert(player.take_damage(50.0, 1) == BaseTank.HitResult.SHIELDED, "Absorbed hit reports shield contact")
+	_assert(player.take_damage(50.0, player.stats.team) == BaseTank.HitResult.IGNORED, "Friendly fire reports no damage or shield impact")
 	_assert(is_equal_approx(player.health_component.current_hp, hp_shielded), "Shield blocks incoming damage")
 	prog.shield_timer = 0.01
 	await _step_physics(2)
 	_assert(not prog.has_shield(), "Shield expires after duration")
+	_assert(not main.hud.shield_row.visible and is_zero_approx(main.hud.shield_bar.value),
+		"Shield bar hides and resets on expiry")
 
 	# 6. Piercing Shot + Destructible BrickWall + Crate Loot Drop
 	player.collect_energy(EnergyCatalog.create(EnergyType.Kind.PIERCING))
@@ -309,10 +370,12 @@ func _run_all_tests() -> void:
 	ai_enemy.global_position = Vector3(3.0, 0.0, 0.0)
 	ctrl.auto_focus_enabled = true
 	ctrl.auto_fire_enabled = true
-	await _step_physics(4)
+	for i in range(8):
+		_aim_cursor(arena, ai_enemy.global_position)
+		await physics_frame
 	_assert(not ai_ctrl._has_line_of_sight(player) and ai_ctrl.state == NPCController.AIState.PATROL,
 		"Close NPC cannot detect through solid cover")
-	_assert(not ctrl._can_target(ai_enemy), "Solid cover prevents auto-targeting the enemy behind it")
+	_assert(ctrl.locked_target == null and not ctrl._lock_marker.visible, "Solid cover prevents auto-targeting and hides the lock marker")
 	ctrl.auto_focus_enabled = false
 	ctrl.auto_fire_enabled = false
 	sight_wall.queue_free()
@@ -326,30 +389,47 @@ func _run_all_tests() -> void:
 	_assert(ai_ctrl.state == NPCController.AIState.AIM and ai_enemy.weapon_component.can_fire(),
 		"NPC acquires aim before its first shot")
 	await _step_physics(85)
-	_assert(ctrl.locked_target == null, "Nearby NPC does not override mouse aim")
+	_assert(ctrl.locked_target == null, "Disabling automatic targeting leaves nearby NPCs unlocked")
 	arena.balance.enemy_drop_chance = 1.0
 	arena.balance.enemy_loot.assign([EnergyType.Kind.DAMAGE])
-	_assert(ai_ctrl.state in [NPCController.AIState.ATTACK, NPCController.AIState.CHASE, NPCController.AIState.RETREAT], "NPC detects player within radius")
+	_assert(ai_ctrl.state in [NPCController.AIState.AIM, NPCController.AIState.ATTACK,
+		NPCController.AIState.CHASE, NPCController.AIState.RETREAT, NPCController.AIState.SEARCH],
+		"NPC stays engaged or searches the last known position after losing sight")
 	_assert(player.health_component.current_hp < player_hp_before, "Enemy projectile hits and damages Player (not immortal)")
+	# Auto-focus needs an unobstructed target regardless of the NPC's previous strafe.
+	ai_ctrl.set_physics_process(false)
+	ai_enemy.global_position = Vector3(2.0, 0.0, 0.0)
 	ctrl.auto_focus_enabled = true
 	ctrl.auto_fire_enabled = true
 	var auto_shots := [0]
 	player.weapon_component.fired.connect(func(_shot): auto_shots[0] += 1)
-	await _step_physics(4)
-	_assert(ctrl.locked_target == ai_enemy and auto_shots[0] == 1, "Visible enemy is targeted and fired on without input")
+	for i in range(4):
+		_aim_cursor(arena, ai_enemy.global_position)
+		await physics_frame
+	_assert(ctrl.locked_target == ai_enemy and ctrl._lock_marker.visible and auto_shots[0] == 1, "Aiming at a visible enemy shows the lock and fires without Space")
 	ctrl.auto_focus_enabled = false
 	ctrl.auto_fire_enabled = false
 	await _step_physics(15)
 
 	# Isolate the drop from automatic fire, nearby pickups and collection callbacks.
-	ai_ctrl.set_physics_process(false)
 	ai_enemy.position = Vector3(9.0, 0.0, 4.0)
 	var pickups_before_enemy := arena.pickups_root.get_child_count()
 	ai_enemy.take_damage(9999.0, 0)
 	_assert(arena.pickups_root.get_child_count() == pickups_before_enemy + 1, "Destroyed enemy drops EnergyPickup loot")
 	await _step_physics(3)
 
-	# Held input through the same action as the real mouse button.
+	# Repeated volleys use automatic targeting with no shoot action.
+	_assert(InputMap.action_get_events("shoot").size() == 1 and
+		InputMap.action_get_events("shoot")[0] is InputEventKey,
+		"Only a keyboard binding triggers continuous fire")
+	var volley_target := arena.enemy_tanks[-1]
+	var target_controller := volley_target.get_node("NPCController") as NPCController
+	target_controller.set_physics_process(false)
+	player.position = arena.grid_to_world(arena.get_map_data().player_spawn)
+	ctrl.auto_focus_radius = 8.0
+	volley_target.position = player.position + Vector3(6.0, 0.0, 0.0)
+	volley_target.health_component.setup(10000.0)
+	await _step_physics(12)
 	var shot_events := [0]
 	player.weapon_component.fired.connect(func(_shot): shot_events[0] += 1)
 	var max_volley := [0]
@@ -357,15 +437,45 @@ func _run_all_tests() -> void:
 		if node is Projectile:
 			max_volley[0] += 1
 	)
-	Input.action_press("shoot")
-	await _step_physics(8)
+	ctrl.auto_focus_enabled = true
+	ctrl.auto_fire_enabled = true
+	_aim_cursor(arena, player.global_position + Vector3.FORWARD * 6.0)
+	await _step_physics(4)
+	_assert(ctrl.locked_target == null and shot_events[0] == 0,
+		"A nearby enemy outside the barrel direction does not trigger automatic fire")
+	for i in range(8):
+		_aim_cursor(arena, volley_target.global_position)
+		await physics_frame
 	_assert(shot_events[0] == 1 and max_volley[0] == 5, "Combined upgrades produce five shots and enforce cooldown")
-	await _step_physics(28)
-	Input.action_release("shoot")
-	_assert(shot_events[0] >= 3, "Holding shoot repeats upgraded volleys")
-	var after_release: int = shot_events[0]
+	for i in range(28):
+		_aim_cursor(arena, volley_target.global_position)
+		await physics_frame
+	_assert(shot_events[0] >= 3, "A visible enemy triggers repeated upgraded volleys")
+	volley_target.position = Vector3(32.0, 0.0, 32.0)
+	await _step_physics(4)
+	var after_target_left: int = shot_events[0]
 	await _step_physics(16)
-	_assert(shot_events[0] == after_release, "Releasing shoot stops fire")
+	_assert(ctrl.locked_target == null and shot_events[0] == after_target_left,
+		"Automatic fire stops when there are no targets nearby")
+
+	var aim_direction := Vector3.FORWARD
+	_aim_cursor(arena, player.global_position + aim_direction * 6.0)
+	Input.action_press("shoot")
+	await _step_physics(24)
+	Input.action_release("shoot")
+	_assert(shot_events[0] >= after_target_left + 2 and
+		player.weapon_component.get_aim_direction().dot(aim_direction) > 0.99,
+		"Holding Space fires repeatedly along the cursor direction without a target")
+	var after_space: int = shot_events[0]
+	await _step_physics(16)
+	_assert(shot_events[0] == after_space, "Releasing Space stops fire when the barrel points into open ground")
+
+	var auto_crate := Arena.CRATE_SCENE.instantiate() as DestructibleObstacle
+	auto_crate.position = player.position + Vector3(0.0, 0.0, 2.0)
+	arena.obstacles_root.add_child(auto_crate)
+	_aim_cursor(arena, auto_crate.global_position)
+	await _step_physics(40)
+	_assert(not is_instance_valid(auto_crate), "Automatic fire opens nearby destructible cover")
 
 	# 8. Pause & Resume
 	main.toggle_pause()
@@ -376,7 +486,7 @@ func _run_all_tests() -> void:
 	# 9. Victory -> Restart -> Defeat
 	for e in arena.enemy_tanks:
 		if is_instance_valid(e) and e.is_alive():
-			e.take_damage(9999.0, 0)
+			e.take_damage(99999.0, 0)
 	await _step_physics(3)
 	_assert(main.state == Main.MatchState.VICTORY and paused, "Victory stops gameplay and shows VICTORY")
 

@@ -4,6 +4,23 @@ extends RefCounted
 ## Central factory and catalog for the 8 Tank Chaos Energy Pickup types.
 
 
+const ICONS: Array[Texture2D] = [
+	preload("res://assets/ui/icon_energy_rapid_fire.png"),
+	preload("res://assets/ui/icon_energy_move_speed.png"),
+	preload("res://assets/ui/icon_energy_multi_shot.png"),
+	preload("res://assets/ui/icon_energy_damage.png"),
+	preload("res://assets/ui/icon_energy_bullet_speed.png"),
+	preload("res://assets/ui/icon_energy_shield.png"),
+	preload("res://assets/ui/icon_energy_repair.png"),
+	preload("res://assets/ui/icon_energy_piercing.png"),
+]
+const FALLBACK_ICON := preload("res://assets/ui/icon_energy_generic.png")
+
+
+static func icon_for(energy: EnergyType) -> Texture2D:
+	return ICONS[energy.kind] if energy != null and energy.kind >= 0 and energy.kind < ICONS.size() else FALLBACK_ICON
+
+
 static func create(kind: EnergyType.Kind) -> EnergyType:
 	var e := EnergyType.new()
 	e.kind = kind
