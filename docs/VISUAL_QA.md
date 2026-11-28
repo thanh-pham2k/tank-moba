@@ -96,3 +96,11 @@ Movement Speed in the western forest and Repair on the eastern loop reward explo
 ### Validation
 
 Terrain assertions check seed reproducibility, compact group placement, all walkable cells, reachable Energy and patrol waypoints, tree and rock collision, concealment, firing reveal, and camera framing. Grid coverage spans three seeds at each of 40×40, 80×80 and 100×100. All 106 gameplay assertions passed. The match-smoke driver exercised pickups, combat and restart through the live controller and reached victory twice headless and twice with rendering. The final logs contained no runtime errors or warnings. The rendered combat sample averaged 93.8 FPS with a 22.95 ms p95 frame delta and 398 peak draw calls on the local Mac. Human judgment of route preference and difficulty remains open.
+
+## First-match introduction
+
+The first match starts with one patrol. Holding W reaches the yellow Rapid Fire pickup. The HUD explains the upgrade and guides the player along the road. The patrol displays an exclamation mark while aiming and stops to shoot. Defeating it brings the other four tanks into play. A restart after completion enters the full match for the rest of that game session.
+
+The movement-only regression test collects Rapid Fire through normal input, observes the warning before the patrol fires, defeats the patrol with automatic fire, and verifies arena activation and restart. All 116 gameplay checks passed. The full-match smoke test reached victory on both the introductory match and the restart. New-player timing and ease of use still need human playtesting.
+
+[Spawn with the introduction disabled](references/visual_qa/intro_before.png) · [Introduction at 1280×720](references/visual_qa/intro_1280x720.png) · [1920×540](references/visual_qa/intro_1920x540.png) · [900×900](references/visual_qa/intro_900x900.png) · [Patrol warning](references/visual_qa/intro_warning.png)

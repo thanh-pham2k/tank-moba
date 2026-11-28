@@ -11,19 +11,39 @@ signal enemies_remaining_changed(remaining: int, total: int)
 signal player_died
 signal all_enemies_defeated
 signal navigation_updated
+signal intro_completed
 
-const TERRAIN_PREVIEW_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/textures/tex_meadow_grass.png"),
-	preload("res://assets/textures/tex_forest_floor.png"),
-	preload("res://assets/textures/tex_rocky_ground.png"),
-	preload("res://assets/textures/tex_packed_dirt.png"),
+const TERRAIN_TEXTURES := [
+	[preload("res://assets/textures/tex_meadow_grass.png")],
+	[
+		preload("res://assets/textures/tex_forest_floor_a.png"),
+		preload("res://assets/textures/tex_forest_floor_b.png"),
+		preload("res://assets/textures/tex_forest_floor_c.png"),
+	],
+	[
+		preload("res://assets/textures/tex_rocky_ground_a.png"),
+		preload("res://assets/textures/tex_rocky_ground_b.png"),
+		preload("res://assets/textures/tex_rocky_ground_c.png"),
+	],
+	[
+		preload("res://assets/textures/tex_packed_dirt_a.png"),
+		preload("res://assets/textures/tex_packed_dirt_b.png"),
+		preload("res://assets/textures/tex_packed_dirt_c.png"),
+	],
 ]
+const LOW_BUSH_TEXTURE := preload("res://assets/textures/tex_prop_bush_low.png")
+const DENSE_BUSH_TEXTURE := preload("res://assets/textures/tex_prop_bush_dense.png")
 
 const BOUNDARY_SCENE := preload("res://scenes/environment/BoundaryWall.tscn")
 const BRICK_SCENE := preload("res://scenes/environment/BrickWall.tscn")
 const CRATE_SCENE := preload("res://scenes/environment/WoodenCrate.tscn")
-const ROCK_SCENE := preload("res://scenes/environment/Rock.tscn")
+const ROCK_SCENES: Array[PackedScene] = [
+	preload("res://scenes/environment/Rock.tscn"),
+	preload("res://scenes/environment/RockAngular.tscn"),
+	preload("res://scenes/environment/RockSlab.tscn"),
+]
 const TREE_SCENE := preload("res://scenes/environment/Tree.tscn")
+const DENSE_BUSH_SCENE := preload("res://scenes/environment/DenseBush.tscn")
 const BUSH_SCENE := preload("res://scenes/environment/Bush.tscn")
 const PLAYER_SCENE := preload("res://scenes/tanks/PlayerTank.tscn")
 const ENEMY_SCENE := preload("res://scenes/tanks/EnemyTank.tscn")
@@ -41,6 +61,9 @@ const PICKUP_SCENE := preload("res://scenes/combat/EnergyPickup.tscn")
 @onready var pickups_root: Node3D = $Pickups
 @onready var entities_root: Node3D = $Entities
 @onready var camera: GameCamera = $GameCamera
+
+var intro_enabled := false
+var _intro_enemy: BaseTank
 
 var player_tank: BaseTank
 var enemy_tanks: Array[BaseTank] = []
@@ -77,7 +100,8 @@ func build_arena(override_size: int = -1, override_enemies: int = -1, override_s
 	enemy_tanks.clear()
 	player_tank = null
 
-	var data := MapGenerator.generate(map_size, enemy_count, map_seed)
+	_intro_enemy = null
+	var data := MapGenerator.generate(map_size, enemy_count, map_seed, intro_enabled and enemy_count > 0)
 	_map_data = data
 	map_size = data.size
 	_half_offset = float(data.size) * 0.5 - 0.5
@@ -88,14 +112,15 @@ func build_arena(override_size: int = -1, override_enemies: int = -1, override_s
 	_spawn_initial_pickups(data)
 	_spawn_player(grid_to_world(data.player_spawn))
 
-	for i in range(data.enemy_spawns.size()):
-		var spawn_world := grid_to_world(data.enemy_spawns[i])
-		var patrol_world: Array[Vector3] = []
-		for pcell in data.enemy_patrols[i]:
-			patrol_world.append(grid_to_world(pcell))
-		_spawn_enemy(spawn_world, patrol_world, i == MapGenerator.FORTRESS_PATROL_INDEX)
-
-	total_enemies = enemy_tanks.size()
+	total_enemies = data.enemy_spawns.size()
+	if intro_enabled and total_enemies > 0:
+		_intro_enemy = _spawn_patrol(0)
+		var controller := _intro_enemy.get_node("NPCController") as NPCController
+		controller.enable_intro_warning()
+		(player_tank.get_node("PlayerController") as PlayerController).intro_focus_limit = 5.0
+	else:
+		for i in range(total_enemies):
+			_spawn_patrol(i)
 	_alive_enemies = total_enemies
 	enemies_remaining_changed.emit(_alive_enemies, total_enemies)
 
@@ -163,16 +188,23 @@ func is_cell_reachable(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 
 func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 	var batches: Array[Array] = [[], [], [], []]
-	var preview_batches: Array[Array] = [[], [], [], []]
-	var preview_center := Vector2(16.0, 29.0) * data.size / 80.0
-	var preview_radius := 10.0 * data.size / 80.0
+	var preview_batches: Array[Array] = []
+	for textures: Array in TERRAIN_TEXTURES:
+		var variants: Array[Array] = []
+		for texture in textures:
+			var variant_cells: Array[Vector3] = []
+			variants.append(variant_cells)
+		preview_batches.append(variants)
+	var seeded_offset := Vector2i(map_seed, -map_seed)
 	for z in range(data.size):
 		for x in range(data.size):
 			var cell := Vector2i(x, z)
 			var terrain := MapGenerator.terrain_at(data, cell)
-			var in_preview := terrain_texture_preview and Vector2(cell).distance_to(preview_center) <= preview_radius
-			var target_batches := preview_batches if in_preview else batches
-			target_batches[terrain].append(grid_to_world(cell))
+			if terrain_texture_preview and not MapGenerator.is_solid(data.get_cell(x, z)):
+				var variant := posmod(hash(cell + seeded_offset), TERRAIN_TEXTURES[terrain].size())
+				preview_batches[terrain][variant].append(grid_to_world(cell))
+			else:
+				batches[terrain].append(grid_to_world(cell))
 	var colors := [Color(0.20, 0.36, 0.24), Color(0.15, 0.29, 0.19),
 		Color(0.30, 0.32, 0.28), Color(0.48, 0.37, 0.23)]
 	var texture_tints := [Color(0.78, 0.78, 0.76), Color(0.70, 0.74, 0.71),
@@ -182,8 +214,9 @@ func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 		cells.assign(batches[i])
 		var name_prefix: String = ["Grass", "Forest", "Rocky", "Road"][i]
 		_add_ground_batch(name_prefix, cells, colors[i])
-		cells.assign(preview_batches[i])
-		_add_ground_batch(name_prefix + "TexturePreview", cells, texture_tints[i], TERRAIN_PREVIEW_TEXTURES[i])
+		for variant in range(preview_batches[i].size()):
+			_add_ground_batch(name_prefix + "Tile%d" % variant, preview_batches[i][variant],
+				texture_tints[i], TERRAIN_TEXTURES[i][variant])
 
 	# A visible verge gives the camera space to show tanks against the wall.
 	var verge := MeshInstance3D.new()
@@ -237,11 +270,11 @@ func _build_obstacles(data: MapGenerator.MapData) -> void:
 				MapGenerator.CellType.BOUNDARY:
 					_spawn_static_obs(BOUNDARY_SCENE, pos)
 				MapGenerator.CellType.ROCK:
-					_spawn_terrain(ROCK_SCENE, pos, false, true)
+					_spawn_terrain(ROCK_SCENES[_decoration_rng.randi_range(0, ROCK_SCENES.size() - 1)], pos, false, true)
 				MapGenerator.CellType.TREE:
 					_spawn_terrain(TREE_SCENE, pos, true, false)
 				MapGenerator.CellType.DENSE_BUSH:
-					_spawn_terrain(BUSH_SCENE, pos, true, false)
+					_spawn_terrain(DENSE_BUSH_SCENE, pos, true, false)
 				MapGenerator.CellType.BUSH:
 					_spawn_terrain(BUSH_SCENE, pos, false, false)
 				MapGenerator.CellType.BRICK:
@@ -262,8 +295,15 @@ func _spawn_terrain(scene: PackedScene, pos: Vector3, tall: bool, rock: bool) ->
 	obstacles_root.add_child(node)
 	var angle := _decoration_rng.randf_range(0.0, TAU)
 	var foliage_material := StandardMaterial3D.new()
-	var green := Color(0.13, 0.36, 0.20) if tall else Color(0.23, 0.48, 0.25)
-	foliage_material.albedo_color = green.lightened(_decoration_rng.randf_range(0.0, 0.1))
+	var green := Color(0.18, 0.41, 0.15) if tall else Color(0.35, 0.53, 0.15)
+	if scene == TREE_SCENE:
+		green = Color(0.26, 0.46, 0.17)
+	var tint_variation := _decoration_rng.randf_range(0.0, 0.1)
+	foliage_material.albedo_color = green.lightened(tint_variation)
+	if scene == BUSH_SCENE or scene == DENSE_BUSH_SCENE:
+		foliage_material.albedo_texture = LOW_BUSH_TEXTURE if scene == BUSH_SCENE else DENSE_BUSH_TEXTURE
+		foliage_material.albedo_color = Color(0.77, 0.82, 0.69).lightened(tint_variation)
+		foliage_material.uv1_triplanar = true
 	var faded_material: StandardMaterial3D
 	if tall:
 		faded_material = foliage_material.duplicate()
@@ -278,12 +318,8 @@ func _spawn_terrain(scene: PackedScene, pos: Vector3, tall: bool, rock: bool) ->
 		var scale_x := _decoration_rng.randf_range(0.84, 1.05)
 		var scale_z := _decoration_rng.randf_range(0.83, 1.04)
 		var height := _decoration_rng.randf_range(0.80, 1.14)
-		if tall and scene == BUSH_SCENE:
-			height *= 1.2
-		elif not tall and not rock:
-			height *= 0.60
 		mesh.scale *= Vector3(scale_x, height, scale_z)
-		if scene == BUSH_SCENE:
+		if scene == BUSH_SCENE or scene == DENSE_BUSH_SCENE:
 			mesh.position.y *= height
 		if not rock:
 			mesh.material_override = foliage_material
@@ -381,7 +417,15 @@ func _spawn_player(pos: Vector3) -> void:
 	player_tank.died.connect(_on_player_died)
 
 
-func _spawn_enemy(pos: Vector3, patrol_points: Array[Vector3], fortress: bool) -> void:
+func _spawn_patrol(index: int) -> BaseTank:
+	var patrol_world: Array[Vector3] = []
+	for cell in _map_data.enemy_patrols[index]:
+		patrol_world.append(grid_to_world(cell))
+	return _spawn_enemy(grid_to_world(_map_data.enemy_spawns[index]), patrol_world,
+		index == MapGenerator.FORTRESS_PATROL_INDEX)
+
+
+func _spawn_enemy(pos: Vector3, patrol_points: Array[Vector3], fortress: bool) -> BaseTank:
 	var enemy := ENEMY_SCENE.instantiate() as BaseTank
 	if fortress and fortress_stats != null:
 		enemy.stats = fortress_stats
@@ -394,6 +438,7 @@ func _spawn_enemy(pos: Vector3, patrol_points: Array[Vector3], fortress: bool) -
 		ctrl.set_patrol_points(patrol_points)
 	enemy_tanks.append(enemy)
 	enemy.died.connect(_on_enemy_died)
+	return enemy
 
 
 func get_map_data() -> MapGenerator.MapData:
@@ -409,12 +454,24 @@ func _on_player_died(_tank: BaseTank) -> void:
 
 
 func _on_enemy_died(tank: BaseTank) -> void:
+	if tank == _intro_enemy:
+		_intro_enemy = null
+		_open_arena.call_deferred(_map_data)
 	_alive_enemies = maxi(0, _alive_enemies - 1)
 	enemies_remaining_changed.emit(_alive_enemies, total_enemies)
 	if is_instance_valid(tank):
 		_drop_loot(tank.global_position, balance.enemy_drop_chance, balance.enemy_loot)
 	if _alive_enemies == 0:
 		all_enemies_defeated.emit()
+
+
+func _open_arena(data: MapGenerator.MapData) -> void:
+	if data != _map_data or not is_inside_tree():
+		return
+	for i in range(1, total_enemies):
+		_spawn_patrol(i)
+	(player_tank.get_node("PlayerController") as PlayerController).intro_focus_limit = INF
+	intro_completed.emit()
 
 
 func _drop_loot(origin: Vector3, chance: float, loot: Array[EnergyType.Kind]) -> void:

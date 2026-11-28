@@ -115,6 +115,24 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 layout_mode = 2
 horizontal_alignment = 1
 
+[node name="IntroPanel" type="PanelContainer" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -208.0
+offset_right = 208.0
+offset_top = -112.0
+offset_bottom = -72.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Hint" type="Label" parent="IntroPanel"]
+layout_mode = 2
+horizontal_alignment = 1
+
 [node name="ReadyPanel" type="PanelContainer" parent="."]
 visible = false
 anchor_left = 0.5
@@ -135,7 +153,7 @@ theme_override_constants/separation = 10
 [node name="Controls" type="Label" parent="ReadyPanel/VBox"]
 layout_mode = 2
 horizontal_alignment = 1
-text = "WASD  Move    Auto-target & fire    Hold click  Manual"
+text = "WASD to drive   •   Your tank aims and fires automatically"
 
 [node name="Start" type="Button" parent="ReadyPanel/VBox"]
 layout_mode = 2

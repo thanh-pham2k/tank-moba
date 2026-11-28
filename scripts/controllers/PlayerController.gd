@@ -10,6 +10,8 @@ extends Node
 
 var locked_target: BaseTank = null
 
+var intro_focus_limit := INF
+
 var _manual_control: bool = false
 var _manual_move: Vector2 = Vector2.ZERO
 var _manual_aim_world: Vector3 = Vector3.ZERO
@@ -49,11 +51,12 @@ func _physics_process(delta: float) -> void:
 	tank.movement_component.move(move_dir, delta)
 
 	var manual_fire := Input.is_action_pressed("shoot")
+	locked_target = null
 	if _manual_control and _has_manual_aim:
-		locked_target = null
 		tank.weapon_component.aim_turret_at(_manual_aim_world, delta)
 	else:
-		locked_target = _find_nearest_enemy(auto_focus_radius) if auto_focus_enabled and not manual_fire else null
+		if auto_focus_enabled and not manual_fire:
+			locked_target = _find_nearest_enemy(minf(auto_focus_radius, intro_focus_limit))
 		if locked_target != null:
 			tank.weapon_component.aim_turret_at(locked_target.global_position, delta, true)
 		else:

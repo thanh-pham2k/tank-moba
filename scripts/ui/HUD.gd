@@ -24,6 +24,8 @@ signal start_requested
 @onready var pause_restart_button: Button = $PausePanel/VBox/PauseRestartButton
 
 @onready var ready_panel: PanelContainer = $ReadyPanel
+@onready var intro_panel: PanelContainer = $IntroPanel
+@onready var intro_label: Label = $IntroPanel/Hint
 @onready var toast_panel: PanelContainer = $ToastPanel
 @onready var start_button: Button = $ReadyPanel/VBox/Start
 
@@ -43,6 +45,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if intro_panel.visible:
+		crosshair.visible = Input.is_action_pressed("shoot")
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:
@@ -82,11 +86,29 @@ func update_shield(active: bool, remaining: float) -> void:
 
 
 func show_pickup_notification(energy: EnergyType, summary: String) -> void:
-	toast_label.text = "+ %s" % summary
-	if energy != null:
-		toast_label.modulate = energy.color.lightened(0.35)
+	var text := "+ %s" % summary
+	if energy != null and energy.kind == EnergyType.Kind.RAPID_FIRE and not intro_label.text.is_empty():
+		text = "Rapid Fire   •   Your tank shoots faster"
+	show_toast(text, energy.color.lightened(0.35) if energy != null else Color.WHITE)
+
+
+func show_toast(text: String, color: Color) -> void:
+	toast_label.text = text
+	toast_label.modulate = color
 	toast_panel.visible = true
 	_toast_timer = 2.2
+
+
+func set_intro_hint(text: String) -> void:
+	intro_label.text = text
+	_refresh_intro_hint()
+	if text.is_empty() and not (ready_panel.visible or pause_panel.visible or result_panel.visible):
+		crosshair.show()
+
+
+func _refresh_intro_hint() -> void:
+	intro_panel.visible = not intro_label.text.is_empty() and not (
+		ready_panel.visible or pause_panel.visible or result_panel.visible)
 
 
 func update_enemies(remaining: int, total: int) -> void:
@@ -99,6 +121,7 @@ func show_victory() -> void:
 	result_title.modulate = Color(0.3, 0.95, 0.45, 1.0)
 	result_subtitle.text = "All enemy tanks destroyed."
 	result_panel.visible = true
+	_refresh_intro_hint()
 	crosshair.hide()
 
 
@@ -108,6 +131,7 @@ func show_defeat() -> void:
 	result_title.modulate = Color(0.95, 0.3, 0.3, 1.0)
 	result_subtitle.text = "Your tank was destroyed."
 	result_panel.visible = true
+	_refresh_intro_hint()
 	crosshair.hide()
 
 
@@ -116,17 +140,20 @@ func set_paused(paused: bool) -> void:
 		pause_panel.visible = false
 		return
 	pause_panel.visible = paused
-	crosshair.visible = not paused
+	_refresh_intro_hint()
+	crosshair.visible = not paused and not intro_panel.visible
 
 
 func set_ready(waiting: bool) -> void:
 	ready_panel.visible = waiting
-	crosshair.visible = not waiting
+	_refresh_intro_hint()
+	crosshair.visible = not waiting and not intro_panel.visible
 	if waiting:
 		start_button.grab_focus()
 
 
 func reset_overlays() -> void:
+	set_intro_hint("")
 	set_ready(false)
 	result_panel.visible = false
 	pause_panel.visible = false

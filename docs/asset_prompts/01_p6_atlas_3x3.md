@@ -139,6 +139,10 @@ numbers, logos, strong reflections and high-frequency scratches.
 
 [Xem ba prompt VFX 3×3](p6_04_vfx_3x3.md). Mỗi prompt tạo một PNG riêng.
 
+## Pack 05–06 — Texture bổ sung
+
+[Hai prompt cho bề mặt props và biến thể nền](p6_05_06_texture_detail_3x3.md).
+
 ## Kiểm tra trước khi gửi PNG
 
 1. Đếm đủ chín ô và đối chiếu từng hàng với prompt.

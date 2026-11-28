@@ -41,7 +41,7 @@ class MapData:
 			grid[z * size + x] = val
 
 
-static func generate(map_size: int, enemy_count: int = 5, seed_val: int = 20261127) -> MapData:
+static func generate(map_size: int, enemy_count: int = 5, seed_val: int = 20261127, intro: bool = false) -> MapData:
 	var data := MapData.new()
 	data.size = maxi(24, map_size)
 	data.grid.resize(data.size * data.size)
@@ -101,6 +101,9 @@ static func generate(map_size: int, enemy_count: int = 5, seed_val: int = 202611
 		[Vector2i(30, 14), Vector2i(23, 15), Vector2i(30, 20)],
 		[Vector2i(45, 14), Vector2i(50, 15), Vector2i(46, 23)],
 	]
+	if intro:
+		patrols[0] = [Vector2i(15, 48), Vector2i(17, 48), Vector2i(16, 46)]
+		_strip(data, Rect2i(15, 56, 3, 1), CellType.BRICK)
 	for i in range(clampi(enemy_count, 0, patrols.size())):
 		var patrol: Array[Vector2i] = []
 		for point: Vector2i in patrols[i]:

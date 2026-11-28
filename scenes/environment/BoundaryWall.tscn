@@ -1,11 +1,24 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_boundary_steel.png" id="p6_surface"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boundary"]
-albedo_color = Color(0.2, 0.24, 0.3, 1)
+albedo_color = Color(0.66, 0.72, 0.78, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
 roughness = 0.75
 
+[sub_resource type="StandardMaterial3D" id="SteelCap"]
+albedo_color = Color(0.78, 0.84, 0.9, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.91
+
+[sub_resource type="BoxMesh" id="Cap"]
+size = Vector3(0.94, 0.24, 0.94)
+
 [sub_resource type="BoxMesh" id="BoxMesh_boundary"]
-size = Vector3(1, 1.2, 1)
+size = Vector3(1, 0.96, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_boundary"]
 size = Vector3(1, 1.2, 1)
@@ -15,9 +28,14 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+position = Vector3(0, 0.48, 0)
 material_override = SubResource("StandardMaterial3D_boundary")
 mesh = SubResource("BoxMesh_boundary")
+
+[node name="ArmoredCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.08, 0)
+material_override = SubResource("SteelCap")
+mesh = SubResource("Cap")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

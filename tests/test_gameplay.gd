@@ -28,6 +28,63 @@ func _initialize() -> void:
 	call_deferred("_run_all_tests")
 
 
+func _test_intro() -> void:
+	var main := MAIN_SCENE.instantiate() as Main
+	root.add_child(main)
+	_assert(not main.hud.intro_panel.visible, "Intro hint waits for Start")
+	main.begin_match()
+	var arena := main.arena
+	_assert(arena.enemy_tanks.size() == 1 and arena.get_alive_enemy_count() == 5,
+		"Intro starts with one patrol in a five-enemy match")
+	_assert(main.hud.intro_panel.visible, "Intro shows the driving objective")
+	main.toggle_pause()
+	_assert(not main.hud.intro_panel.visible, "Pause hides the intro objective")
+	main.toggle_pause()
+
+	var player := arena.player_tank
+	Input.action_press("move_up")
+	for i in range(120):
+		await physics_frame
+		if player.progression_component.rapid_fire_level > 0:
+			break
+	Input.action_release("move_up")
+	_assert(player.progression_component.rapid_fire_level == 1 and "shoots faster" in main.hud.toast_label.text,
+		"Driving straight with W collects Rapid Fire and explains its effect")
+
+	var patrol := arena.enemy_tanks[0]
+	var npc := patrol.get_node("NPCController") as NPCController
+	var warned := false
+	var patrol_fired := [false]
+	patrol.weapon_component.fired.connect(func(_shot): patrol_fired[0] = true)
+	var auto_fired := [false]
+	player.weapon_component.fired.connect(func(_shot): auto_fired[0] = true)
+	for i in range(480):
+		await physics_frame
+		if not is_instance_valid(patrol) or not patrol.is_alive():
+			break
+		var offset := patrol.position - player.position
+		# Approach on the west side of the cover using normal input actions.
+		if player.position.z > patrol.position.z + 4.0:
+			Input.action_press("move_up")
+		else:
+			Input.action_release("move_up")
+			if offset.x > 1.0 and offset.length() > 3.0:
+				Input.action_press("move_right")
+			else:
+				Input.action_release("move_right")
+		warned = warned or (npc.state == NPCController.AIState.AIM and not patrol_fired[0])
+	Input.action_release("move_up")
+	Input.action_release("move_right")
+	await _step_physics(3)
+	_assert(warned and patrol_fired[0] and auto_fired[0], "Intro patrol warns before firing and the player fires automatically")
+	_assert(arena.enemy_tanks.size() == 5 and arena.get_alive_enemy_count() == 4
+		and not main.hud.intro_panel.visible, "Defeating the patrol opens the full arena")
+	main.restart_match()
+	_assert(main.arena.enemy_tanks.size() == 5, "A completed intro is skipped on restart")
+	root.remove_child(main)
+	main.queue_free()
+
+
 func _run_all_tests() -> void:
 	print("=== Starting Tank Chaos P5 Automated Gameplay Verification ===")
 	var missing := _missing_scene_dependencies("res://scenes") + _missing_scene_dependencies("res://resources")
@@ -39,7 +96,10 @@ func _run_all_tests() -> void:
 	var data100 := MapGenerator.generate(100, 5, 123)
 	_assert(data40.size == 40 and data80.size == 80 and data100.size == 100, "MapGenerator supports 40x40, 80x80, 100x100")
 
+	await _test_intro()
+
 	var main: Main = MAIN_SCENE.instantiate() as Main
+	main.intro_enabled = false
 	root.add_child(main)
 	_assert(main.state == Main.MatchState.READY and paused, "Ready holds simulation until Start")
 	main.hud.start_button.pressed.emit()
@@ -281,10 +341,13 @@ func _run_all_tests() -> void:
 	ctrl.auto_fire_enabled = false
 	await _step_physics(15)
 
+	# Isolate the drop from automatic fire, nearby pickups and collection callbacks.
+	ai_ctrl.set_physics_process(false)
+	ai_enemy.position = Vector3(9.0, 0.0, 4.0)
 	var pickups_before_enemy := arena.pickups_root.get_child_count()
 	ai_enemy.take_damage(9999.0, 0)
-	await _step_physics(3)
 	_assert(arena.pickups_root.get_child_count() == pickups_before_enemy + 1, "Destroyed enemy drops EnergyPickup loot")
+	await _step_physics(3)
 
 	# Held input through the same action as the real mouse button.
 	var shot_events := [0]

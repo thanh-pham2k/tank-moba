@@ -24,6 +24,7 @@ func measure_combat_frame() -> void:
 func run() -> void:
 	root.size = Vector2i(1280, 720)
 	main = MAIN_SCENE.instantiate()
+	main.intro_enabled = OS.get_environment("TANK_STRESS") != "1"
 	root.add_child(main)
 	main.begin_match()
 	if OS.get_environment("TANK_STRESS") == "1":

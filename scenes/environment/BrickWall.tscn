@@ -1,14 +1,33 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/environment/DestructibleObstacle.gd" id="1_destr"]
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_brick_face.png" id="p6_surface"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brick"]
-albedo_color = Color(0.82, 0.38, 0.2, 1)
+albedo_color = Color(0.88, 0.83, 0.8, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
 roughness = 0.85
 
+[sub_resource type="StandardMaterial3D" id="Terracotta"]
+albedo_color = Color(0.83, 0.77, 0.72, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="WarmCap"]
+albedo_color = Color(0.93, 0.89, 0.85, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.91
+
+[sub_resource type="BoxMesh" id="Course"]
+size = Vector3(0.47, 0.25, 0.96)
+
 [sub_resource type="BoxMesh" id="BoxMesh_brick"]
-size = Vector3(1, 0.9, 1)
+size = Vector3(1, 0.65, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_brick"]
 size = Vector3(1, 0.9, 1)
@@ -20,9 +39,19 @@ script = ExtResource("1_destr")
 max_hp = 50.0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+position = Vector3(0, 0.325, 0)
 material_override = SubResource("StandardMaterial3D_brick")
 mesh = SubResource("BoxMesh_brick")
+
+[node name="LeftBrick" type="MeshInstance3D" parent="."]
+position = Vector3(-0.25, 0.775, 0)
+material_override = SubResource("Terracotta")
+mesh = SubResource("Course")
+
+[node name="RightBrick" type="MeshInstance3D" parent="."]
+position = Vector3(0.25, 0.775, 0)
+material_override = SubResource("WarmCap")
+mesh = SubResource("Course")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)

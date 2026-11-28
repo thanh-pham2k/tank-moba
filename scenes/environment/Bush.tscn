@@ -1,34 +1,36 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bush"]
-albedo_color = Color(0.16, 0.52, 0.24, 1)
-roughness = 0.85
-
-[sub_resource type="SphereMesh" id="SphereMesh_bush_a"]
-radius = 0.36
-height = 0.58
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_bush_b"]
-radius = 0.28
-height = 0.46
-radial_segments = 6
-rings = 3
+[sub_resource type="StandardMaterial3D" id="Leaves"]
+albedo_color = Color(0.33, 0.59, 0.17, 1)
+roughness = 0.91
+[sub_resource type="SphereMesh" id="Leaf"]
+radius = 0.23
+height = 0.36
+radial_segments = 5
+rings = 2
 
 [node name="Bush" type="Node3D"]
 
-[node name="ClusterA" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
-material_override = SubResource("StandardMaterial3D_bush")
-mesh = SubResource("SphereMesh_bush_a")
+[node name="LeafWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8191520, 0, 0.5735764, 0, 1, 0, -0.5735764, 0, 0.8191520, -0.22, 0.15, 0.1)
+scale = Vector3(1.1, 0.8, 0.76)
+material_override = SubResource("Leaves")
+mesh = SubResource("Leaf")
 
-[node name="ClusterB" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.22, 0.14)
-material_override = SubResource("StandardMaterial3D_bush")
-mesh = SubResource("SphereMesh_bush_b")
+[node name="LeafMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, 0, 0.23, 0)
+scale = Vector3(0.83, 1.24, 0.75)
+material_override = SubResource("Leaves")
+mesh = SubResource("Leaf")
 
-[node name="ClusterC" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.2, -0.14)
-material_override = SubResource("StandardMaterial3D_bush")
-mesh = SubResource("SphereMesh_bush_b")
+[node name="LeafEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8746197, 0, -0.4848096, 0, 1, 0, 0.4848096, 0, 0.8746197, 0.24, 0.16, 0.06)
+scale = Vector3(1.04, 0.8, 0.76)
+material_override = SubResource("Leaves")
+mesh = SubResource("Leaf")
+
+[node name="LeafBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2249511, 0, -0.9743701, 0, 1, 0, 0.9743701, 0, 0.2249511, 0.05, 0.17, -0.19)
+scale = Vector3(1.12, 0.9, 0.72)
+material_override = SubResource("Leaves")
+mesh = SubResource("Leaf")

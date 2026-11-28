@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Leaves"]
+albedo_color = Color(0.16, 0.4, 0.16, 1)
+roughness = 0.91
+[sub_resource type="SphereMesh" id="Lobe"]
+radius = 0.29
+height = 0.51
+radial_segments = 7
+rings = 3
+
+[node name="DenseBush" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.38, -0.11)
+scale = Vector3(1.06, 1.08, 1)
+material_override = SubResource("Leaves")
+mesh = SubResource("Lobe")
+
+[node name="West" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9135455, 0, -0.4067366, 0, 1, 0, 0.4067366, 0, 0.9135455, -0.22, 0.24, 0)
+scale = Vector3(0.78, 0.9, 0.9)
+material_override = SubResource("Leaves")
+mesh = SubResource("Lobe")
+
+[node name="East" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9455186, 0, 0.3255682, 0, 1, 0, -0.3255682, 0, 0.9455186, 0.2, 0.29, -0.04)
+scale = Vector3(0.96, 0.92, 0.8)
+material_override = SubResource("Leaves")
+mesh = SubResource("Lobe")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6427876, 0, -0.7660444, 0, 1, 0, 0.7660444, 0, 0.6427876, 0.02, 0.24, 0.2)
+scale = Vector3(1.05, 0.84, 0.96)
+material_override = SubResource("Leaves")
+mesh = SubResource("Lobe")

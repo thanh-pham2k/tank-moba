@@ -15,6 +15,7 @@ signal destroyed(obstacle: DestructibleObstacle)
 
 var grid_cell: Vector2i = Vector2i.ZERO
 var _base_color: Color = Color(0.82, 0.38, 0.2, 1.0)
+var _base_texture: Texture2D
 var _flash_timer: float = 0.0
 var _mat: StandardMaterial3D
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 		_mat = (mesh_instance.material_override as StandardMaterial3D).duplicate()
 		mesh_instance.material_override = _mat
 		_base_color = _mat.albedo_color
+		_base_texture = _mat.albedo_texture
 	if health_component != null:
 		health_component.setup(max_hp)
 		health_component.damaged.connect(_on_damaged)
@@ -36,6 +38,7 @@ func _process(delta: float) -> void:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0 and _mat != null:
 			_mat.albedo_color = _base_color
+			_mat.albedo_texture = _base_texture
 
 
 func take_damage(amount: float, _source_team: int = -1) -> void:
@@ -45,6 +48,7 @@ func take_damage(amount: float, _source_team: int = -1) -> void:
 
 func _on_damaged(_amount: float) -> void:
 	if _mat != null:
+		_mat.albedo_texture = null
 		_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
 		_flash_timer = 0.07
 

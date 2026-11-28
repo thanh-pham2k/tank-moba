@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_rock_angular.png" id="p6_surface"]
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.78, 0.8, 0.85, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.91
+[sub_resource type="SphereMesh" id="Rock"]
+radius = 0.4
+height = 0.79
+radial_segments = 5
+rings = 2
+
+[sub_resource type="SphereMesh" id="Chip"]
+radius = 0.23
+height = 0.4
+radial_segments = 5
+rings = 2
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(0.9, 0.75, 0.9)
+
+[node name="RockAngular" type="StaticBody3D" groups=["indestructible"]]
+collision_layer = 1
+collision_mask = 0
+
+[node name="MainRock" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9510565, 0, -0.3090170, 0, 1, 0, 0.3090170, 0, 0.9510565, 0.05, 0.38, -0.05)
+scale = Vector3(1, 1, 0.94)
+material_override = SubResource("Stone")
+mesh = SubResource("Rock")
+
+[node name="Chip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8480481, 0, 0.5299193, 0, 1, 0, -0.5299193, 0, 0.8480481, -0.23, 0.19, 0.15)
+scale = Vector3(1, 0.95, 1)
+material_override = SubResource("Stone")
+mesh = SubResource("Chip")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.375, 0)
+shape = SubResource("Collision")

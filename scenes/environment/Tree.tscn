@@ -1,11 +1,15 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_tree_bark.png" id="p6_surface"]
+
 [sub_resource type="CylinderShape3D" id="Shape"]
 radius = 0.42
 height = 1.05
 
 [sub_resource type="StandardMaterial3D" id="Bark"]
-albedo_color = Color(0.37, 0.24, 0.13, 1)
+albedo_color = Color(0.84, 0.76, 0.66, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
 roughness = 0.95
 
 [sub_resource type="CylinderMesh" id="Trunk"]
@@ -15,11 +19,11 @@ bottom_radius = 0.38
 height = 0.85
 radial_segments = 7
 
-[sub_resource type="CylinderMesh" id="Crown"]
-top_radius = 0.15
-bottom_radius = 0.55
-height = 0.78
-radial_segments = 7
+[sub_resource type="SphereMesh" id="Crown"]
+radius = 0.43
+height = 0.58
+radial_segments = 8
+rings = 3
 
 [node name="Tree" type="StaticBody3D" groups=["indestructible"]]
 collision_layer = 1
@@ -29,13 +33,19 @@ collision_mask = 0
 position = Vector3(0, 0.425, 0)
 mesh = SubResource("Trunk")
 
-[node name="Crown" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.84, 0)
+[node name="CrownWest" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2, 0.83, 0.1)
+scale = Vector3(0.82, 0.95, 0.8)
 mesh = SubResource("Crown")
 
-[node name="CrownTip" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.13, 0)
-scale = Vector3(0.69, 0.74, 0.69)
+[node name="CrownEast" type="MeshInstance3D" parent="."]
+position = Vector3(0.2, 0.85, 0.01)
+scale = Vector3(0.84, 0.92, 0.82)
+mesh = SubResource("Crown")
+
+[node name="CrownTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, -0.04)
+scale = Vector3(1.02, 0.96, 0.93)
 mesh = SubResource("Crown")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

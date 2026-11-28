@@ -11,7 +11,7 @@
   ```sh
   /Applications/Godot.app/Contents/MacOS/Godot --path .
   ```
-- **Bắt đầu:** Chọn `Start match` để vào trận.
+- **Bắt đầu:** Chọn `Start match` để vào trận. Lái tới vật phẩm Rapid Fire màu vàng và theo đường đất. Khi xe địch hiện dấu `!`, lái ngang hoặc lùi vào chỗ nấp. Hạ xe tuần tra để bắt đầu phần còn lại của trận.
 - **Điều khiển:** `WASD` / Phím mũi tên (di chuyển), tự ngắm và bắn đối thủ trong tầm, giữ `Left Click` / `Space` để ngắm chuột và bắn tay, `ESC` (tạm dừng), cuộn chuột (zoom).
 - **Chạy bộ test tự động (Headless):**
   ```sh

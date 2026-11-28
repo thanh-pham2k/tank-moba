@@ -7,11 +7,14 @@ enum MatchState { READY, PLAYING, PAUSED, VICTORY, DEFEAT }
 
 const ARENA_SCENE := preload("res://scenes/Arena.tscn")
 
+@export var intro_enabled := true
+
 @onready var hud: HUD = $HUD
 
 var arena: Arena
 var state: MatchState = MatchState.READY
 var _closing := false
+var _intro_completed := false
 
 
 func _ready() -> void:
@@ -37,6 +40,7 @@ func close_game(exit_code: int = 0) -> void:
 	_closing = true
 	var tree := get_tree()
 	if is_instance_valid(arena):
+		hud.set_arena(null)
 		remove_child(arena)
 		arena.queue_free()
 		arena = null
@@ -71,6 +75,7 @@ func _start_match() -> void:
 		arena.queue_free()
 
 	arena = ARENA_SCENE.instantiate() as Arena
+	arena.intro_enabled = intro_enabled and not _intro_completed
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(arena)
 	move_child(arena, 0)
@@ -82,6 +87,10 @@ func _start_match() -> void:
 				hud.update_progression(arena.player_tank.progression_component)
 	)
 	arena.player_energy_collected.connect(hud.show_pickup_notification)
+	if arena.intro_enabled and arena.total_enemies > 0:
+		hud.set_intro_hint("WASD to drive   •   Head up to the yellow pickup")
+		arena.player_energy_collected.connect(_on_intro_pickup)
+		arena.intro_completed.connect(_on_intro_completed)
 	arena.player_shield_changed.connect(hud.update_shield)
 	arena.enemies_remaining_changed.connect(hud.update_enemies)
 	arena.player_died.connect(_on_player_died)
@@ -92,6 +101,18 @@ func _start_match() -> void:
 		hud.update_hp(arena.player_tank.health_component.current_hp, arena.player_tank.health_component.max_hp)
 		hud.update_progression(arena.player_tank.progression_component)
 	hud.update_enemies(arena.get_alive_enemy_count(), arena.total_enemies)
+
+
+func _on_intro_pickup(energy: EnergyType, _summary: String) -> void:
+	if not _intro_completed and energy.kind == EnergyType.Kind.RAPID_FIRE:
+		hud.set_intro_hint("Follow the dirt road   •   Dodge when ! appears")
+
+
+func _on_intro_completed() -> void:
+	_intro_completed = true
+	hud.set_intro_hint("")
+	if state == MatchState.PLAYING:
+		hud.show_toast("Arena open   •   Explore and defeat the remaining tanks", Color.WHITE)
 
 
 func toggle_pause() -> void:

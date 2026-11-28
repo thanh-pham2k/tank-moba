@@ -60,4 +60,10 @@ Hai atlas texture đã được cắt thành 18 tile RGB 256×256. Ba flipbook �
 
 Godot dùng một vùng thử texture ở rìa rừng phía tây, điều khiển bằng `terrain_texture_preview` trong Arena. [Ảnh QA trong Godot](references/visual_qa/p6_terrain_preview.png) cho thấy đường đất và forest floor trong lúc giao tranh. Vật liệu xe và flipbook đã import để chờ tích hợp. Preview giữ một lần lặp texture mỗi ô, vì vậy họa tiết lặp vẫn có thể thấy khi nhìn cả vùng.
 
-Pack 02 vẫn chờ ảnh prop đúng dạng. File được giao dưới tên pack 02 là ảnh toàn map, được giữ nguyên trong `inbox/`. [Bộ prompt 3×3](asset_prompts/01_p6_atlas_3x3.md) vẫn dùng để yêu cầu ảnh thay thế.
+Pack 02 đã được tách thành [9 ảnh tham chiếu prop](references/props/) dạng PNG RGBA 512×512, nền trong suốt và cùng đường căn đáy. Đã dùng bộ ảnh để dựng mesh 3D low-poly cho bụi thấp, bụi rậm, cây, ba dáng đá, tường gạch, tường biên và thùng gỗ. Các biến thể đá dùng cùng footprint và được chọn theo seed. Kích thước collider, HP, loot, cơ chế ẩn nấp và đường đi vẫn theo prefab và map hiện tại. Xem ảnh QA ở [rừng](references/visual_qa/p6_props_forest.png), [vùng đá](references/visual_qa/p6_props_rocks.png), [kho](references/visual_qa/p6_props_supply.png) và [cứ điểm](references/visual_qa/p6_props_fortress.png). Atlas gốc được lưu cùng các pack P6 trong archive. [Bộ prompt 3×3](asset_prompts/01_p6_atlas_3x3.md) dùng cho các lần tạo lại.
+
+### Pack 05–06 — Chi tiết bề mặt và biến thể nền
+
+Đã adapt 18 texture RGB 256×256. Bề mặt mới đã gắn vào tường gạch, tường biên, thùng gỗ, ba dáng đá, thân cây và hai loại bụi. Godot chọn ba biến thể theo seed cho từng nhóm nền rừng, đường đất và vùng đá. Các tile trong cùng một nhóm dùng chung mép ngoài để ghép liền nhau. `terrain_texture_preview` hiện bật texture nền trên toàn Arena.
+
+Ảnh Godot 1920×1080: [Toàn map](references/visual_qa/p6_texture_detail_full.png), [rừng](references/visual_qa/p6_texture_detail_forest.png), [vùng đá](references/visual_qa/p6_texture_detail_rocks.png), [kho](references/visual_qa/p6_texture_detail_supply.png) và [cứ điểm](references/visual_qa/p6_texture_detail_fortress.png). Hai ảnh nguồn nằm trong [archive/p6_atlases](../archive/p6_atlases/).

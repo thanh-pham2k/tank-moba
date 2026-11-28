@@ -1,38 +1,31 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock"]
-albedo_color = Color(0.5, 0.54, 0.58, 1)
-roughness = 0.9
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_rock_round.png" id="p6_surface"]
 
-[sub_resource type="SphereMesh" id="SphereMesh_rock_main"]
-radius = 0.44
-height = 0.72
-radial_segments = 6
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.79, 0.8, 0.83, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.91
+[sub_resource type="SphereMesh" id="Rock"]
+radius = 0.45
+height = 0.77
+radial_segments = 8
 rings = 3
 
-[sub_resource type="SphereMesh" id="SphereMesh_rock_side"]
-radius = 0.26
-height = 0.44
-radial_segments = 6
-rings = 3
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_rock"]
+[sub_resource type="BoxShape3D" id="Collision"]
 size = Vector3(0.9, 0.75, 0.9)
 
 [node name="Rock" type="StaticBody3D" groups=["indestructible"]]
 collision_layer = 1
 collision_mask = 0
 
-[node name="MainRock" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.34, 0)
-material_override = SubResource("StandardMaterial3D_rock")
-mesh = SubResource("SphereMesh_rock_main")
-
-[node name="SideRock" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.2, 0.18)
-material_override = SubResource("StandardMaterial3D_rock")
-mesh = SubResource("SphereMesh_rock_side")
+[node name="Boulder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.385, 0)
+scale = Vector3(1, 1, 0.94)
+material_override = SubResource("Stone")
+mesh = SubResource("Rock")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
-shape = SubResource("BoxShape3D_rock")
+position = Vector3(0, 0.375, 0)
+shape = SubResource("Collision")

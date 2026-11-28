@@ -1,14 +1,37 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/environment/DestructibleObstacle.gd" id="1_destr"]
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 
+[ext_resource type="Texture2D" path="res://assets/textures/tex_prop_crate_timber.png" id="p6_surface"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crate"]
-albedo_color = Color(0.62, 0.42, 0.22, 1)
+albedo_color = Color(0.84, 0.77, 0.69, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
 roughness = 0.8
 
+[sub_resource type="StandardMaterial3D" id="Timber"]
+albedo_color = Color(0.9, 0.85, 0.73, 1)
+albedo_texture = ExtResource("p6_surface")
+uv1_triplanar = true
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Brace"]
+albedo_color = Color(0.51, 0.27, 0.105, 1)
+roughness = 0.91
+
+[sub_resource type="BoxMesh" id="FrameRail"]
+size = Vector3(0.1, 0.13, 0.86)
+
+[sub_resource type="BoxMesh" id="Plank"]
+size = Vector3(0.68, 0.08, 0.15)
+
+[sub_resource type="BoxMesh" id="BraceRail"]
+size = Vector3(0.11, 0.045, 0.67)
+
 [sub_resource type="BoxMesh" id="BoxMesh_crate"]
-size = Vector3(0.86, 0.8, 0.86)
+size = Vector3(0.86, 0.67, 0.86)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
 size = Vector3(0.86, 0.8, 0.86)
@@ -21,9 +44,59 @@ max_hp = 30.0
 drop_loot = true
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+position = Vector3(0, 0.335, 0)
 material_override = SubResource("StandardMaterial3D_crate")
 mesh = SubResource("BoxMesh_crate")
+
+[node name="FrameWest" type="MeshInstance3D" parent="."]
+position = Vector3(-0.38, 0.735, 0)
+material_override = SubResource("Timber")
+mesh = SubResource("FrameRail")
+
+[node name="FrameEast" type="MeshInstance3D" parent="."]
+position = Vector3(0.38, 0.735, 0)
+material_override = SubResource("Timber")
+mesh = SubResource("FrameRail")
+
+[node name="FrameNorth" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0000000, 0, -1.0000000, 0, 1, 0, 1.0000000, 0, 0.0000000, 0, 0.735, -0.38)
+material_override = SubResource("Timber")
+mesh = SubResource("FrameRail")
+
+[node name="FrameSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0000000, 0, -1.0000000, 0, 1, 0, 1.0000000, 0, 0.0000000, 0, 0.735, 0.38)
+material_override = SubResource("Timber")
+mesh = SubResource("FrameRail")
+
+[node name="Deck0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.713, -0.24)
+material_override = SubResource("Timber")
+mesh = SubResource("Plank")
+
+[node name="Deck1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.713, -0.08)
+material_override = SubResource("Timber")
+mesh = SubResource("Plank")
+
+[node name="Deck2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.713, 0.08)
+material_override = SubResource("Timber")
+mesh = SubResource("Plank")
+
+[node name="Deck3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.713, 0.24)
+material_override = SubResource("Timber")
+mesh = SubResource("Plank")
+
+[node name="DiagonalA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, 0, 0.7775, 0)
+material_override = SubResource("Brace")
+mesh = SubResource("BraceRail")
+
+[node name="DiagonalB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 0, 0.7775, 0)
+material_override = SubResource("Brace")
+mesh = SubResource("BraceRail")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)

@@ -52,6 +52,14 @@ P6_TEXTURE_PACKS = (
      ("armor_player", "armor_enemy", "armor_fortress", "tread_rubber", "barrel_gunmetal",
       "track_links", "trim_steel", "accent_player", "accent_enemy")),
 )
+P6_DETAIL_TEXTURE_PACKS = (
+    (("p6_05_prop_surfaces_3x3", "002-create-one-square-png-atlas-of-nine-flat-color"),
+     ("prop_brick_face", "prop_boundary_steel", "prop_crate_timber", "prop_rock_round",
+      "prop_rock_angular", "prop_rock_slab", "prop_tree_bark", "prop_bush_low", "prop_bush_dense")),
+    (("p6_06_ground_variants_3x3", "003-create-one-square-png-texture-atlas-of-nine-seamless-ground"),
+     ("forest_floor_a", "forest_floor_b", "forest_floor_c", "packed_dirt_a", "packed_dirt_b",
+      "packed_dirt_c", "rocky_ground_a", "rocky_ground_b", "rocky_ground_c")),
+)
 P6_VFX_PACKS = (
     (("p6_04a_muzzle_flash_3x3", "005-create-one-3x3-png-sprite-flipbook-showing-a-compact"),
      "muzzle_flash", True),
@@ -60,6 +68,36 @@ P6_VFX_PACKS = (
     (("p6_04c_brick_break_3x3", "007-create-one-3x3-png-sprite-flipbook-showing-a-brick"),
      "brick_break", False),
 )
+
+
+P6_PROP_PREFIXES = (
+    "p6_02_props_3x3",
+    "001-create-one-square-3x3-png-reference-atlas-for-toy-like-low-p",
+)
+P6_PROP_NAMES = (
+    "bush_low", "bush_dense", "tree_short", "rock_round", "rock_angular",
+    "rock_slab", "wall_brick", "wall_boundary", "crate_supply",
+)
+
+
+def adapt_prop_references(src_path: str) -> None:
+    frames = []
+    with Image.open(src_path) as image:
+        for cell, name in zip(split_3x3(image), P6_PROP_NAMES):
+            rgba = remove_white_bg_floodfill(cell, threshold=235)
+            alpha = rgba.getchannel("A")
+            bbox = alpha.getbbox()
+            if bbox is None or bbox == (0, 0, cell.width, cell.height):
+                raise ValueError(f"Prop {name} must be isolated with padding")
+            prop = rgba.crop(bbox)
+            prop.thumbnail((448, 448), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGBA", (512, 512))
+            canvas.paste(prop, ((512 - prop.width) // 2, 480 - prop.height))
+            frames.append(canvas)
+    destination = os.path.join(REFS_DIR, "props")
+    os.makedirs(destination, exist_ok=True)
+    for name, frame in zip(P6_PROP_NAMES, frames):
+        frame.save(os.path.join(destination, f"ref_{name}.png"))
 
 
 def split_3x3(image: Image.Image) -> list[Image.Image]:
@@ -87,17 +125,39 @@ def blend_tile_edges(tile: Image.Image, band: int = 10) -> Image.Image:
     return tile
 
 
+def match_variant_border(tile: Image.Image, reference: Image.Image, band: int = 8) -> Image.Image:
+    width, height = tile.size
+    mask = Image.new("L", tile.size, 0)
+    for y in range(height):
+        for x in range(width):
+            distance = min(x, y, width - 1 - x, height - 1 - y)
+            if distance < band:
+                mask.putpixel((x, y), round(255 * (1 - distance / band)))
+    return Image.composite(reference, tile, mask)
+
+
 def adapt_p6_atlas(src_path: str, fname: str) -> bool:
-    for aliases, names in P6_TEXTURE_PACKS:
+    if fname.startswith(P6_PROP_PREFIXES):
+        adapt_prop_references(src_path)
+        return True
+
+    for aliases, names in P6_TEXTURE_PACKS + P6_DETAIL_TEXTURE_PACKS:
         if not fname.startswith(aliases):
             continue
+        tiles = []
         with Image.open(src_path) as image:
             for cell, name in zip(split_3x3(image), names):
                 crop = crop_non_white(cell, margin=3)
                 if min(crop.size) < 0.45 * cell.width or abs(crop.width - crop.height) > 0.13 * cell.width:
                     raise ValueError(f"{fname}: cell {name} must contain a centered square swatch")
                 tile = crop.resize((256, 256), Image.Resampling.LANCZOS)
-                blend_tile_edges(tile).save(os.path.join(TEX_DIR, f"tex_{name}.png"))
+                tiles.append(blend_tile_edges(tile))
+        if names[0] == "forest_floor_a":
+            for first in (0, 3, 6):
+                for i in (first + 1, first + 2):
+                    tiles[i] = match_variant_border(tiles[i], tiles[first])
+        for name, tile in zip(names, tiles):
+            tile.save(os.path.join(TEX_DIR, f"tex_{name}.png"))
         return True
 
     for aliases, name, mirror_delivery in P6_VFX_PACKS:
@@ -248,8 +308,8 @@ def main() -> None:
     if os.path.isdir(PROMPTS_DIR):
         for prompt_path in sorted(glob.glob(os.path.join(PROMPTS_DIR, "*.md"))):
             pname = os.path.basename(prompt_path)
-            # The P6 brief is shared across packs, including the pending prop sheet.
-            if pname in {"01_p6_atlas_3x3.md", "p6_04_vfx_3x3.md"}:
+            # Keep the linked P6 briefs available for future atlas revisions.
+            if pname in {"01_p6_atlas_3x3.md", "p6_04_vfx_3x3.md", "p6_05_06_texture_detail_3x3.md"}:
                 continue
             shutil.move(prompt_path, os.path.join(ARCHIVE_PROMPTS_DIR, pname))
             print(f"[PROMPT] {pname} -> archive/asset_prompts/{pname}")

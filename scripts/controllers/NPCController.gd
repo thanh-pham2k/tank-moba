@@ -40,6 +40,7 @@ var _strafe_timer: float = 0.0
 var _stuck_timer: float = 0.0
 var _last_pos: Vector3 = Vector3.ZERO
 var _reposition_timer: float = 0.0
+var _intro_warning: Label3D
 
 
 func _ready() -> void:
@@ -49,7 +50,27 @@ func _ready() -> void:
 	_strafe_timer = randf_range(1.5, 2.8)
 	if tank != null:
 		_last_pos = tank.global_position
-		tank.died.connect(func(_t): state = AIState.DESTROYED)
+		tank.died.connect(func(_t):
+			state = AIState.DESTROYED
+			if _intro_warning != null:
+				_intro_warning.hide()
+		)
+
+
+func enable_intro_warning() -> void:
+	detection_radius = 8.0
+	attack_range = 5.5
+	aim_delay = 0.85
+	_intro_warning = Label3D.new()
+	_intro_warning.text = "!"
+	_intro_warning.modulate = Color(1.0, 0.74, 0.3)
+	_intro_warning.font_size = 44
+	_intro_warning.outline_size = 10
+	_intro_warning.pixel_size = 0.017
+	_intro_warning.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_intro_warning.position = Vector3(0.0, 1.5, 0.0)
+	_intro_warning.hide()
+	tank.add_child(_intro_warning)
 
 
 func set_arena(arena_ref: Arena) -> void:
@@ -74,6 +95,8 @@ func _physics_process(delta: float) -> void:
 
 	var target := _find_player()
 	if target == null:
+		if _intro_warning != null:
+			_intro_warning.hide()
 		state = AIState.IDLE
 		tank.movement_component.move(Vector2.ZERO, delta)
 		return
@@ -92,7 +115,7 @@ func _physics_process(delta: float) -> void:
 
 	_aim_time = _aim_time + delta if has_los and dist <= attack_range else 0.0
 	# State transitions
-	if tank.health_component.get_ratio() < 0.28 and has_los and dist < preferred_min_range + 2.0:
+	if _intro_warning == null and tank.health_component.get_ratio() < 0.28 and has_los and dist < preferred_min_range + 2.0:
 		state = AIState.RETREAT
 	elif _reposition_timer > 0.0:
 		_reposition_timer -= delta
@@ -109,6 +132,9 @@ func _physics_process(delta: float) -> void:
 		state = AIState.SEARCH
 	else:
 		state = AIState.PATROL
+
+	if _intro_warning != null:
+		_intro_warning.visible = state == AIState.AIM
 
 	# Execute state behavior
 	match state:
@@ -157,10 +183,10 @@ func _do_chase(goal: Vector3, delta: float) -> void:
 func _do_attack(target: BaseTank, dist: float, dir_to_target: Vector3, delta: float) -> void:
 	tank.weapon_component.aim_turret_at(target.global_position, delta)
 	var move_vec := Vector3.ZERO
-	if dist < preferred_min_range:
-		move_vec = -dir_to_target * 0.6 + Vector3(-dir_to_target.z, 0.0, dir_to_target.x) * _strafe_sign
-	else:
+	if _intro_warning == null:
 		move_vec = Vector3(-dir_to_target.z, 0.0, dir_to_target.x) * _strafe_sign
+		if dist < preferred_min_range:
+			move_vec -= dir_to_target * 0.6
 
 	var steered := _avoid_local_obstacles(move_vec.normalized())
 	tank.movement_component.move(Vector2(steered.x, steered.z), delta)
@@ -314,7 +340,8 @@ func _can_shoot_destructible_in_front() -> bool:
 
 
 func _check_stuck(delta: float) -> void:
-	if state in [AIState.IDLE, AIState.DESTROYED]:
+	if state in [AIState.IDLE, AIState.DESTROYED] or (
+			_intro_warning != null and state in [AIState.AIM, AIState.ATTACK]):
 		_stuck_timer = 0.0
 		_last_pos = tank.global_position
 		return
