@@ -167,3 +167,26 @@ All 72 P8 surface textures (`assets/textures/tex_p8_*.png`) from the eight 3×3 
 - **World-space tiled ground & micro-relief:** Maps 1–7 sample their dedicated P8 ground, road, shore/mud, and hazard/conveyor surfaces using world-space UVs (`tex_scale = 0.55`, `0.75` for Industrial conveyor) with luminance-derived normal/roughness micro-relief in `BiomeSurface.gdshader`, eliminating 1×1 tile seams while preserving Frozen Valley snow-path contrast, animated Industrial Zone charcoal conveyor treads, glowing Volcanic Wasteland lava, and Toxic Swamp pools.
 - **Tanks, foliage & props:** `BaseTank.tscn`/`BaseTank.gd` apply triplanar armor/track/barrel/steel-trim textures and enlarged mechanical decals (`GlacisDetail`, `VentDetail`, `TreadDetail`, `MantletDetail`, `HatchDetail`, `RoleDetail`); `Tree.tscn`, `Bush.tscn`, `DenseBush.tscn`, and `WoodenCrate.tscn` use triplanar needle-cluster, pine-bark, reed, and crate-timber textures; `BiomeDressing.gd` adds perimeter outpost roofs, cacti, frozen pines, industrial pipes, floor grates, volcanic crystals, roundabout stone, and swamp stumps on already-solid/flush cells.
 - **Refreshed 1280×720 captures (`p8_playable_01..08.png` and `p8_detail_01..08.png`):** Measured 112–283 peak draw calls across Maps 2–8 (871 in Green Frontier's dense forest center) and 2.88–14.28 ms p95 frame intervals on Apple M5 Pro (OpenGL Compatibility).
+
+### P10 · HUB, Garage, Shop, Weapons & Active Abilities
+
+Implemented HUB-01 through HUB-08 with full P10 asset integration, atomic `user://` profile persistence, live 3D tank preview (`TankPreviewRig`), 3 modular chassis, all 8 weapons, 3 active abilities (`Q`/`E`), 3 passives, and high-contrast HUD ability bar:
+
+- **Headless verification (all exit code 0):**
+  - `godot --headless --path . --import`
+  - `godot --headless --path . --script res://tests/test_gameplay.gd`
+  - `godot --headless --path . --fixed-fps 60 --script res://tests/test_match_smoke.gd`
+  - `TANK_ALL_MAPS=1 godot --headless --path . --fixed-fps 60 --script res://tests/test_match_smoke.gd` (8/8 victories & map mechanics verified)
+  - `godot --headless --path . --fixed-fps 60 --script res://tests/test_hub_garage_shop_abilities.gd` (save/recovery, shop purchase/rollback, single-award rewards, HUB/Garage/Shop flow, 3 chassis, 8 weapons, Q/E abilities, passives, Pause/Restart)
+- **Visual QA captures:**
+  - HUB responsive layouts: [1280×720](references/visual_qa/p10_hub_1280x720.png) · [900×900](references/visual_qa/p10_hub_900x900.png) · [1920×540](references/visual_qa/p10_hub_1920x540.png)
+  - Garage, Shop, Missions, Settings & Map Selector: [Garage 1280×720](references/visual_qa/p10_garage_1280x720.png) · [Shop 1280×720](references/visual_qa/p10_shop_1280x720.png) · [Missions 1280×720](references/visual_qa/p10_missions_1280x720.png) · [Settings 1280×720](references/visual_qa/p10_settings_1280x720.png) · [Map Selector 1280×720](references/visual_qa/p10_map_selector_1280x720.png)
+  - Combat HUD readability on snow & factory concrete: [Frozen Valley](references/visual_qa/p10_combat_hud_snow.png) · [Industrial Zone](references/visual_qa/p10_combat_hud_industrial.png)
+
+### Premium Stylized Toy-like tank models
+
+- [Primary art reference](references/tank_shape/premium_toy_vanguard_reference.png) · [Vanguard close-up using the Garage rig](references/visual_qa/toy_review_vanguard_close.png).
+- [HUB before](references/visual_qa/p10_review_hub.png) · [HUB after](references/visual_qa/toy_review_hub.png) · [Chassis preview](references/visual_qa/toy_review_garage.png) · [Weapon preview](references/visual_qa/toy_review_arsenal.png). The HUB camera angle and lighting were revised as part of the finish.
+- [Player, patrol and fortress silhouettes in Industrial Zone](references/visual_qa/toy_review_teams.png) · [Ability HUD and shield in combat](references/visual_qa/toy_review_combat.png). The team comparison places the three vehicles together in a review fixture using the standard match camera.
+- The rendered all-map input run used 1280×720 on Apple M5 Pro with OpenGL Compatibility, a fixed 60 Hz simulation step and vsync disabled. All eight maps reached Victory and passed their mechanic checks. Across 9,376 sampled combat frames for each version, peak draw calls went from 622 to 568 and measured wall-clock p95 went from 3.87 ms to 3.38 ms. This is local throughput for the sampled route.
+- Godot import, 198 gameplay assertions and the 57-check HUB suite verified the runtime paths including hit flash, the collision fixture, weapon behavior, abilities and Restart. The HUB suite's invalid JSON fixture intentionally logs a parse error while testing recovery.

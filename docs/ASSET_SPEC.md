@@ -140,3 +140,19 @@ Tám PNG nguồn gần 16:9 đã chuyển thành [preview RGB 1280×720](../asse
 
 - [x] **72 texture bề mặt P8 (`tex_p8_*.png`, 256×256 RGB):** Đã sinh 8 atlas 3×3 (`p8_*_surfaces_3x3.png`), chuẩn hóa qua `tools/adapt_assets.py`, nạp sạch trong Godot và gắn vào cả 8 Arena (`Arena.gd`, `BiomeDressing.gd`, `BiomeSurface.gdshader`, `ExplosiveDrum.tscn`, `FortressGate.tscn`), đồng thời nâng cấp vật liệu triplanar/relief cho tank (`BaseTank.tscn`, `BaseTank.gd`), cây/bụi (`Tree.tscn`, `Bush.tscn`, `DenseBush.tscn`), thùng gỗ (`WoodenCrate.tscn`) và các cụm landmark ngoại vi.
 - [x] Lưu trữ 8 atlas nguồn tại `archive/p8_atlases/` và prompt đã dùng tại [p8_terrain_surfaces_3x3.md](../archive/asset_prompts/p8_terrain_surfaces_3x3.md).
+
+### P10 — HUB, Garage, Shop, Chassis, Vũ khí và Kỹ năng
+
+- [x] **Bộ UI điều hướng, UI Chrome, Shop & Ability HUD (36 PNG RGBA trong `assets/ui/`):** `ui_p10_hub_navigation_*.png` (9× 64×64), `ui_p10_garage_ui_components_*.png` (9× nine-slice chrome), `ui_p10_shop_equipment_icons_*.png` (9× 64×64), `ui_p10_ability_hud_icons_*.png` (9× 64×64).
+- [x] **Card icons & tham chiếu 3D Chassis / Vũ khí:** 18 ảnh tham chiếu 512×512 (`docs/references/p10_chassis/` và `docs/references/p10_weapons/`) cùng 11 card icons RGBA 128×128 (`ui_p10_chassis_*.png` và `ui_p10_weapon_*.png`).
+- [x] **VFX Flipbooks & Nền HUB:** `assets/vfx/vfx_shield_pulse_3x3.png`, `vfx_turbo_boost_3x3.png`, `vfx_field_repair_3x3.png` (384×384 RGBA, 3×3 128×128 giữ tâm), và `assets/ui/ui_p10_hub_hangar_background.png` (1920×1080 RGB).
+- [x] Lưu trữ toàn bộ 10 PNG nguồn tại `archive/p10_atlases/` và prompt đã dùng tại [p10_hub_garage_combat_3x3.md](../archive/asset_prompts/p10_hub_garage_combat_3x3.md).
+
+### Tank và phụ kiện 3D · Premium Stylized Toy-like
+
+Mẫu chuẩn là [Vanguard trong Garage](references/tank_shape/premium_toy_vanguard_reference.png). Thân, tháp và cụm xích dùng tỷ lệ to, thấp, gọn. Giữ mặt giáp rộng với mép vát mượt, bánh dẫn chìm, vòng xích liền có ít gân và đầu nòng có lòng lõm. Dùng một vòng màu ở cụm nòng và một tấm nhấn nhỏ trên thân. Dấu hiệu vai trò đặt trên nắp tháp để đọc được từ camera trong trận.
+
+- **Vật liệu** · Giáp satin màu đội, xích graphite nhám hơn, vành bánh xám thép. Dùng màu nhấn có tiết chế. Ưu tiên hình khối và cạnh bắt sáng, giữ bề mặt lớn sạch và tránh phủ vân xước giả. Chừa emissive cho tín hiệu gameplay cần nhận ra như Energy và VFX chủ động.
+- **Mô-đun** · Mesh thân thuộc node xoay chassis. Mesh tháp và vũ khí thuộc node xoay turret và hướng trước theo −Z. Dùng lại collider và marker muzzle của vũ khí. Phân biệt Scout thấp gọn, Vanguard cân đối, Bulwark vai rộng, patrol đỏ và fortress cam. Mỗi loại vũ khí giữ silhouette riêng.
+- **Chi phí dựng hình** · Tận dụng mesh và vật liệu dùng chung. Gộp các bánh, xích và điểm nhấn cùng vật liệu. Chỉ tách vật liệu giáp theo tank để phản hồi trúng đạn độc lập. Preview dùng cùng mesh với trận, nền trong suốt và bóng tiếp xúc mềm.
+- **Quy trình tạo atlas** · Prompt tham chiếu chassis nên có top, side và góc ¾ đồng trục, với vị trí vòng xoay nhất quán. Prompt vũ khí giữ góc và tỷ lệ lắp chung. Dùng pastel satin, mép vát lớn, hốc gọn và ít chi tiết. Adapter cắt ảnh vào thư mục tham chiếu. Icon nội dung render từ mesh thật trong Godot bằng `godot --path . --script res://tools/render_tank_catalog.gd`. Đặt `TANK_CARD_OUTPUT` tới thư mục có sẵn để xem thử trước khi thay card trong game.

@@ -12,8 +12,7 @@ enum HitResult { IGNORED, SHIELDED, DAMAGED }
 const DESTRUCTION_VFX := preload("res://assets/vfx/vfx_tank_destroyed_3x3.png")
 
 @export var stats: TankStats
-@export var armor_texture: Texture2D
-@export var top_textures: Array[Texture2D] = []
+@export var chassis_style := "vanguard"
 @export var role_decal: Texture2D
 @export var team_color: Color = Color(0.15, 0.45, 0.95, 1.0)
 
@@ -33,10 +32,18 @@ const DESTRUCTION_VFX := preload("res://assets/vfx/vfx_tank_destroyed_3x3.png")
 
 var concealment_reveal_time := 0.0
 var _is_dead: bool = false
-static var _split_meshes: Dictionary[Mesh, ArrayMesh] = {}
 var _body_mat: StandardMaterial3D
-var _armor_top_materials: Dictionary[StandardMaterial3D, Texture2D] = {}
 var _hit_flash_timer: float = 0.0
+
+var ability_component: AbilityComponent
+var active_loadout: Dictionary = {}
+var weapon_def: WeaponDef
+var passive_def: PassiveDef
+var _chill_timer: float = 0.0
+var _chill_ratio: float = 0.0
+var _burn_timer: float = 0.0
+var _burn_dps: float = 0.0
+var _burn_tick: float = 0.0
 
 
 func _ready() -> void:
@@ -44,7 +51,8 @@ func _ready() -> void:
 		stats = TankStats.new()
 
 	_apply_team_color(team_color)
-	_apply_top_surfaces()
+	TankVisualBuilder.apply_chassis(self, chassis_style)
+	TankVisualBuilder.apply_weapon(self, "standard_cannon")
 	$Visual/Turret/RoleDetail.texture = role_decal
 	progression_component.setup(stats)
 	progression_component.progression_changed.connect(_sync_movement_speed)
@@ -62,100 +70,94 @@ func _ready() -> void:
 		health_bar_root.visible = stats.team != 0
 	if shield_visual != null:
 		shield_visual.visible = false
+	_ensure_ability_component()
 
 
 func _process(delta: float) -> void:
 	concealment_reveal_time = maxf(0.0, concealment_reveal_time - delta)
+	if _chill_timer > 0.0:
+		_chill_timer = maxf(0.0, _chill_timer - delta)
+		if _chill_timer <= 0.0 and progression_component != null:
+			progression_component.chill_speed_multiplier = 1.0
+			_sync_movement_speed()
+	if _burn_timer > 0.0 and is_alive():
+		_burn_timer = maxf(0.0, _burn_timer - delta)
+		_burn_tick += delta
+		if _burn_tick >= 0.30:
+			_burn_tick -= 0.30
+			take_damage(_burn_dps * 0.30, 0 if stats.team == 1 else 1)
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0 and _body_mat != null:
-			_body_mat.albedo_color = Color.WHITE if armor_texture != null else team_color
-			_body_mat.albedo_texture = armor_texture
-			for material in _armor_top_materials:
-				material.albedo_texture = _armor_top_materials[material]
+			_body_mat.albedo_color = team_color
 
 
 func _apply_team_color(color: Color) -> void:
-	_body_mat = StandardMaterial3D.new()
-	_body_mat.albedo_color = Color.WHITE if armor_texture != null else color
-	_body_mat.albedo_texture = armor_texture
-	_body_mat.uv1_triplanar = true
-	_body_mat.uv1_scale = Vector3(1.5, 1.5, 1.5)
-	_body_mat.metallic = 0.14
-	_body_mat.roughness = 0.56
-	if chassis_mesh != null:
-		chassis_mesh.material_override = _body_mat
-	if turret_mesh != null:
-		turret_mesh.material_override = _body_mat
-
-
-func _apply_top_surfaces() -> void:
-	if top_textures.size() != 3:
-		return
-	_assign_top_surface(chassis_mesh, top_textures[0], true)
-	_assign_top_surface(turret_mesh, top_textures[1], true)
-	for track: MeshInstance3D in $Visual/Chassis/Tracks.get_children():
-		_assign_top_surface(track, top_textures[2], false)
-
-
-func _assign_top_surface(part: MeshInstance3D, texture: Texture2D, flashes: bool) -> void:
-	if texture == null:
-		return
-	var original := part.mesh
-	if not _split_meshes.has(original):
-		_split_meshes[original] = _split_top_face(original, part.basis)
-	var sides := part.material_override
-	var face := StandardMaterial3D.new()
-	face.albedo_texture = texture
-	face.metallic = 0.12 if flashes else 0.08
-	face.roughness = 0.56 if flashes else 0.80
-	part.mesh = _split_meshes[original]
-	part.material_override = null
-	part.set_surface_override_material(0, sides)
-	part.set_surface_override_material(1, face)
-	if flashes:
-		_armor_top_materials[face] = texture
-
-
-static func _split_top_face(mesh: Mesh, basis: Basis) -> ArrayMesh:
-	# Retain the primitive geometry and side UVs. Project only its upward cap
-	# in the parent frame so texture north follows the hull or turret front.
-	var sides := mesh.surface_get_arrays(0)
-	var top := sides.duplicate()
-	var vertices: PackedVector3Array = sides[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = sides[Mesh.ARRAY_INDEX]
-	var wall_indices := PackedInt32Array()
-	var cap_indices := PackedInt32Array()
-	var height := mesh.get_aabb().end.y
-	for i in range(0, indices.size(), 3):
-		var triangle := indices.slice(i, i + 3)
-		if is_equal_approx(vertices[triangle[0]].y, height) and is_equal_approx(vertices[triangle[1]].y, height) and is_equal_approx(vertices[triangle[2]].y, height):
-			cap_indices.append_array(triangle)
-		else:
-			wall_indices.append_array(triangle)
-	var first := basis * vertices[cap_indices[0]]
-	var bounds := Rect2(Vector2(first.x, first.z), Vector2.ZERO)
-	for i in cap_indices:
-		var projected := basis * vertices[i]
-		var point := Vector2(projected.x, projected.z)
-		bounds = bounds.expand(point)
-	var top_uv := PackedVector2Array()
-	top_uv.resize(vertices.size())
-	for i in cap_indices:
-		var projected := basis * vertices[i]
-		top_uv[i] = (Vector2(projected.x, projected.z) - bounds.position) / bounds.size
-	sides[Mesh.ARRAY_INDEX] = wall_indices
-	top[Mesh.ARRAY_INDEX] = cap_indices
-	top[Mesh.ARRAY_TEX_UV] = top_uv
-	var split := ArrayMesh.new()
-	split.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sides)
-	split.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, top)
-	return split
-
+	_body_mat = TankVisualBuilder.armor_material(color)
+	chassis_mesh.material_override = _body_mat
+	turret_mesh.material_override = _body_mat
 
 func _sync_movement_speed() -> void:
 	if movement_component != null and progression_component != null:
 		movement_component.move_speed = progression_component.get_effective_move_speed()
+
+
+func _ensure_ability_component() -> AbilityComponent:
+	if ability_component == null:
+		ability_component = get_node_or_null("AbilityComponent") as AbilityComponent
+	if ability_component == null:
+		ability_component = AbilityComponent.new()
+		ability_component.name = "AbilityComponent"
+		add_child(ability_component)
+	return ability_component
+
+
+func apply_loadout(loadout: Dictionary) -> void:
+	active_loadout = loadout.duplicate(true)
+	var chassis := ArsenalCatalog.get_chassis(String(loadout.get(ArsenalCatalog.SLOT_CHASSIS, ArsenalCatalog.DEFAULT_CHASSIS_ID)))
+	if chassis == null:
+		chassis = ArsenalCatalog.get_chassis(ArsenalCatalog.DEFAULT_CHASSIS_ID)
+	weapon_def = ArsenalCatalog.get_weapon(String(loadout.get(ArsenalCatalog.SLOT_WEAPON, ArsenalCatalog.DEFAULT_WEAPON_ID)))
+	if weapon_def == null:
+		weapon_def = ArsenalCatalog.get_weapon(ArsenalCatalog.DEFAULT_WEAPON_ID)
+	passive_def = ArsenalCatalog.get_passive(String(loadout.get(ArsenalCatalog.SLOT_PASSIVE, "")))
+	stats = ArsenalCatalog.build_tank_stats(active_loadout)
+
+	progression_component.setup(stats, weapon_def)
+	movement_component.setup(self, chassis_visual, progression_component.get_effective_move_speed(), stats.chassis_turn_speed)
+	movement_component.traction_bonus = 1.35 if (passive_def != null and passive_def.id == "passive_grippy_tracks") else 1.0
+	TankVisualBuilder.apply_chassis(self, chassis.visual_style)
+	TankVisualBuilder.apply_weapon(self, weapon_def.visual_style)
+	weapon_component.setup(self, turret, muzzle, stats, progression_component, muzzle_flash, weapon_def)
+	health_component.setup(stats.max_hp)
+	_ensure_ability_component().setup(
+		self,
+		String(active_loadout.get(ArsenalCatalog.SLOT_ABILITY_Q, "")),
+		String(active_loadout.get(ArsenalCatalog.SLOT_ABILITY_E, ""))
+	)
+
+
+func set_ability_speed_multiplier(mult: float) -> void:
+	if progression_component != null:
+		progression_component.ability_speed_multiplier = maxf(0.1, mult)
+		_sync_movement_speed()
+
+
+func apply_chill(ratio: float, duration: float) -> void:
+	if not is_alive() or duration <= 0.0:
+		return
+	_chill_ratio = clampf(ratio, 0.0, 0.75)
+	_chill_timer = maxf(_chill_timer, duration)
+	if progression_component != null:
+		progression_component.chill_speed_multiplier = 1.0 - _chill_ratio
+		_sync_movement_speed()
+
+
+func apply_burn(dps: float, duration: float) -> void:
+	if not is_alive() or dps <= 0.0 or duration <= 0.0:
+		return
+	_burn_dps = maxf(_burn_dps, dps)
+	_burn_timer = maxf(_burn_timer, duration)
 
 
 func collect_energy(energy: EnergyType) -> void:
@@ -187,10 +189,7 @@ func get_turret_yaw() -> float:
 
 func _on_damaged(_amount: float) -> void:
 	if _body_mat != null:
-		_body_mat.albedo_texture = null
 		_body_mat.albedo_color = Color.WHITE
-		for material in _armor_top_materials:
-			material.albedo_texture = null
 		_hit_flash_timer = 0.08
 
 

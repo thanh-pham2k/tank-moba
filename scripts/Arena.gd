@@ -163,6 +163,7 @@ const BIOMES := preload("res://scripts/Arena/BiomeLayouts.gd")
 const BIOME_DRESSING := preload("res://scripts/Arena/BiomeDressing.gd")
 
 var layout_id := 0
+var player_loadout: Dictionary = {}
 var _hazard_tick := 0.0
 var _biome_cover_material: StandardMaterial3D
 var _city_facade_meshes: Array[ArrayMesh] = []
@@ -846,6 +847,8 @@ func _spawn_player(pos: Vector3) -> void:
 	player_tank = PLAYER_SCENE.instantiate() as BaseTank
 	player_tank.position = pos
 	entities_root.add_child(player_tank)
+	var active_loadout := player_loadout if not player_loadout.is_empty() else ArsenalCatalog.get_default_loadout()
+	player_tank.apply_loadout(active_loadout)
 	var listener := AudioListener3D.new()
 	player_tank.add_child(listener)
 	listener.position.y = 1.0
@@ -885,12 +888,7 @@ func _spawn_enemy(pos: Vector3, patrol_points: Array[Vector3], fortress: bool) -
 	var enemy := ENEMY_SCENE.instantiate() as BaseTank
 	if fortress and fortress_stats != null:
 		enemy.stats = fortress_stats
-		enemy.armor_texture = preload("res://assets/textures/tex_armor_fortress.png")
-		enemy.top_textures = [
-			preload("res://assets/textures/tex_tank_fortress_hull_refined_top.png"),
-			preload("res://assets/textures/tex_tank_fortress_turret_refined_top.png"),
-			preload("res://assets/textures/tex_tank_fortress_track_guard_refined_top.png"),
-		]
+		enemy.chassis_style = "fortress"
 		enemy.role_decal = preload("res://assets/textures/decal_role_fortress.png")
 		enemy.team_color = Color(0.75, 0.25, 0.12)
 	enemy.position = pos

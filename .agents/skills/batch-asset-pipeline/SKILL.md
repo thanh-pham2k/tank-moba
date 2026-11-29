@@ -44,6 +44,8 @@ Mỗi prompt tạo **1 ảnh đứng riêng** (standalone text-to-image) chứa 
 - **Phong cách mỹ thuật (Tank Chaos):** Toy-like Low-poly / Stylized Arcade, màu sắc tươi rõ (Blue Tank vs Red NPC), tương phản tốt trên nền cỏ/đất khi nhìn từ Top-down Orthographic 90°.
 - **Tài liệu hóa từng ô:** Liệt kê rõ `Cell 1 (row 1, col 1 -> <output_filename>.png): ...` để script adapt cắt và đặt tên tự động.
 
+Với bộ tham chiếu chassis và vũ khí, dùng chuẩn [Premium Stylized Toy-like](../../../docs/ASSET_SPEC.md#tank-và-phụ-kiện-3d--premium-stylized-toy-like). Giữ mặt satin sạch, silhouette rõ, mép vát lớn và các hướng lắp ghép nhất quán. Adapter giữ crop làm ảnh tham chiếu. Render lại card bằng `godot --path . --script res://tools/render_tank_catalog.gd` từ mesh thật sau khi cập nhật model.
+
 ---
 
 ## 3. Quy chuẩn kích thước cho Tank Chaos

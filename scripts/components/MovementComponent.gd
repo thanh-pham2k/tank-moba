@@ -8,6 +8,7 @@ extends Node
 
 @export var acceleration := 55.0
 @export var braking := 75.0
+var traction_bonus := 1.0
 
 var _body: CharacterBody3D
 var _chassis_visual: Node3D
@@ -32,9 +33,9 @@ func move(input_dir: Vector2, delta: float) -> void:
 	if arena != null and arena.layout_id > 0:
 		var kind := arena.terrain_for(_body as BaseTank)
 		if kind == MapGenerator.CellType.HAZARD and arena.layout_id == 2:
-			response *= 0.16
+			response *= 0.16 * traction_bonus
 		elif kind == MapGenerator.CellType.MUD:
-			desired *= 0.50
+			desired *= minf(0.85, 0.50 * traction_bonus)
 		elif kind == MapGenerator.CellType.CONVEYOR:
 			desired += Vector3.RIGHT * 2.4
 	_body.velocity = _body.velocity.move_toward(desired, response * delta)

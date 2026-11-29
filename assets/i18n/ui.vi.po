@@ -1,0 +1,541 @@
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "%.1fs"
+msgstr "%.1f giây"
+
+msgid "%d Credits"
+msgstr "%d xu"
+
+msgid "%s on cooldown (%.1fs)"
+msgstr "%s đang hồi (%.1f giây)"
+
+msgid "%s: (Empty)"
+msgstr "%s: (Trống)"
+
+msgid "+%d Credits earned (Total: %d)"
+msgstr "Nhận +%d xu (Tổng: %d)"
+
+msgid "A central avenue, side alleys and breakable shortcuts."
+msgstr "Đại lộ, đường hẻm và lối tắt mở bằng cách phá tường."
+
+msgid "A slippery frozen basin with safer snow routes."
+msgstr "Mặt hồ đóng băng trơn trượt và đường vòng trên tuyết."
+
+msgid "ACTIVE"
+msgstr "ĐANG DÙNG"
+
+msgid "ACTIVE LOADOUT"
+msgstr "TRANG BỊ HIỆN TẠI"
+
+msgid "ARMORY SHOP"
+msgstr "CỬA HÀNG TRANG BỊ"
+
+msgid "Abandoned City"
+msgstr "Thành Phố Bỏ Hoang"
+
+msgid "Abilities"
+msgstr "Kỹ năng"
+
+msgid "Ability [%s]"
+msgstr "Kỹ năng [%s]"
+
+msgid "Adds +30 Max HP at match start."
+msgstr "Tăng 30 máu tối đa khi bắt đầu trận."
+
+msgid "Aim at the patrol   •   Dodge when ! appears"
+msgstr "Ngắm xe tuần tra • Né khi thấy dấu !"
+
+msgid "All Energy pickups apply normally."
+msgstr "Mọi nâng cấp Năng lượng đều có hiệu lực."
+
+msgid "All Energy pickups apply; Piercing can chill multiple lined-up targets."
+msgstr "Mọi nâng cấp Năng lượng đều có hiệu lực. Đạn xuyên có thể làm lạnh nhiều mục tiêu thẳng hàng."
+
+msgid "All Energy pickups apply; Piercing passes through while pulsing compact splash."
+msgstr "Mọi nâng cấp Năng lượng đều có hiệu lực. Đạn xuyên tiếp tục bay và gây sát thương lan trong vùng nhỏ khi trúng."
+
+msgid "All enemy tanks destroyed."
+msgstr "Đã hạ toàn bộ xe tăng địch."
+
+msgid "Already owned."
+msgstr "Bạn đã sở hữu món này."
+
+msgid "Area Demolition"
+msgstr "Sát thương vùng"
+
+msgid "Arena open   •   Explore and defeat the remaining tanks"
+msgstr "Đấu trường đã mở • Khám phá và hạ xe địch còn lại"
+
+msgid "Armor Plate"
+msgstr "Tấm giáp"
+
+msgid "Arsenal"
+msgstr "Kho vũ khí"
+
+msgid "Back"
+msgstr "Quay lại"
+
+msgid "Balanced All-Rounder"
+msgstr "Đa dụng"
+
+msgid "Balanced Bruiser"
+msgstr "Cân bằng"
+
+msgid "Balanced armor, speed, and handling. Standard-issue frontline chassis."
+msgstr "Giáp, tốc độ và điều khiển cân bằng. Thân xe tiêu chuẩn cho tuyến đầu."
+
+msgid "Base Pierce 2; Piercing adds extra targets. Multi-Shot does not split the rail slug."
+msgstr "Xuyên cơ bản 2 mục tiêu. Nâng cấp xuyên giáp tăng số mục tiêu. Đạn điện từ luôn bắn một viên."
+
+msgid "Bullet Speed"
+msgstr "Tốc độ đạn"
+
+msgid "Bullet Speed Lv.%d (+%d%%)"
+msgstr "Tốc độ đạn cấp %d (+%d%%)"
+
+msgid "Buy"
+msgstr "Mua"
+
+msgid "Cancel"
+msgstr "Hủy"
+
+msgid "Chain Arc"
+msgstr "Điện lan"
+
+msgid "Chassis"
+msgstr "Thân xe"
+
+msgid "Choose an arena, then press Start match"
+msgstr "Chọn đấu trường rồi nhấn Vào trận"
+
+msgid "Choose map"
+msgstr "Chọn bản đồ"
+
+msgid "Close-Range Burn"
+msgstr "Thiêu đốt tầm gần"
+
+msgid "Concealed"
+msgstr "Đang ẩn nấp"
+
+msgid "Confirm Replace"
+msgstr "Xác nhận thay"
+
+msgid "Conveyors, breakable drums and service lanes."
+msgstr "Băng tải, thùng nổ và lối bảo trì."
+
+msgid "Could not save language."
+msgstr "Không lưu được ngôn ngữ."
+
+msgid "Could not save loadout."
+msgstr "Không lưu được trang bị."
+
+msgid "Could not save purchase."
+msgstr "Không lưu được giao dịch mua."
+
+msgid "Credits: %d"
+msgstr "Xu: %d"
+
+msgid "Cryo Cannon"
+msgstr "Pháo băng"
+
+msgid "DEFEAT"
+msgstr "THẤT BẠI"
+
+msgid "Damage"
+msgstr "Sát thương"
+
+msgid "Damage Lv.%d (+%d%%)"
+msgstr "Sát thương cấp %d (+%d%%)"
+
+msgid "Defense"
+msgstr "Phòng thủ"
+
+msgid "Defensive gates, turret lanes and an inner arena."
+msgstr "Cổng phòng thủ, làn ụ pháo và sân trong."
+
+msgid "Desert Outpost"
+msgstr "Tiền Đồn Sa Mạc"
+
+msgid "Discharges a lightning bolt that arcs to nearby enemy tanks on impact."
+msgstr "Phóng tia điện lan sang xe tăng địch ở gần điểm trúng."
+
+msgid "Duration: %.1fs   •   Cooldown: %.1fs"
+msgstr "Hiệu lực %.1f giây • Hồi %.1f giây"
+
+msgid "EQUIPPED"
+msgstr "ĐANG GẮN"
+
+msgid "Electromagnetic slug penetrates multiple tanks at extreme speed."
+msgstr "Đạn điện từ tốc độ cao xuyên qua nhiều xe tăng."
+
+msgid "Empty"
+msgstr "Trống"
+
+msgid "Enemies %d / %d"
+msgstr "Địch %d / %d"
+
+msgid "Energy: %s"
+msgstr "Năng lượng: %s"
+
+msgid "Equip"
+msgstr "Trang bị"
+
+msgid "Equip [%s]"
+msgstr "Gắn [%s]"
+
+msgid "Equip [E]"
+msgstr "Gắn [E]"
+
+msgid "Equip in Garage"
+msgstr "Gắn trong nhà xe"
+
+msgid "Equipment"
+msgstr "Trang bị"
+
+msgid "Equipped %s."
+msgstr "Đã gắn %s."
+
+msgid "Field Repair"
+msgstr "Sửa chữa tại chỗ"
+
+msgid "Field Repair +%d HP"
+msgstr "Sửa chữa tại chỗ +%d máu"
+
+msgid "Field Repair: HP already full"
+msgstr "Sửa chữa tại chỗ: Máu đã đầy"
+
+msgid "Fires heavy rockets that detonate in an area blast, damaging clustered enemies."
+msgstr "Bắn tên lửa nặng gây nổ diện rộng vào các cụm địch."
+
+msgid "Fires high-energy plasma orbs that deal heavy impact and compact plasma splash."
+msgstr "Bắn cầu plasma gây sát thương va chạm cao và lan trong vùng nhỏ."
+
+msgid "Flamethrower"
+msgstr "Súng phun lửa"
+
+msgid "Forest paths and concealment brush."
+msgstr "Đường rừng và bụi cây để ẩn nấp."
+
+msgid "Frost Control"
+msgstr "Làm chậm"
+
+msgid "Frozen Valley"
+msgstr "Thung Lũng Băng Giá"
+
+msgid "GARAGE & ARSENAL"
+msgstr "NHÀ XE & KHO VŨ KHÍ"
+
+msgid "Garage"
+msgstr "Nhà xe"
+
+msgid "Gatling Gun"
+msgstr "Súng Gatling"
+
+msgid "Green Frontier"
+msgstr "Biên Cương Xanh"
+
+msgid "Grippy Tracks"
+msgstr "Xích bám đường"
+
+msgid "HP %d / %d"
+msgstr "Máu %d / %d"
+
+msgid "HP: %d %s\nSpeed: %.1f %s\nFire Rate: %.2f/s %s\nDamage: %d %s"
+msgstr "Máu: %d %s\nTốc độ: %.1f %s\nNhịp bắn: %.2f/s %s\nSát thương: %d %s"
+
+msgid "Heavy Energy Orb"
+msgstr "Cầu năng lượng nặng"
+
+msgid "Heavy Juggernaut"
+msgstr "Hạng nặng"
+
+msgid "High Mobility"
+msgstr "Cơ động cao"
+
+msgid "Improves base fire rate by +15% (shorter weapon cooldown)."
+msgstr "Tăng 15% nhịp bắn cơ bản bằng cách rút ngắn thời gian giữa hai phát."
+
+msgid "Increases base movement speed by +12% and improves terrain traction."
+msgstr "Tăng 12% tốc độ di chuyển cơ bản và cải thiện độ bám địa hình."
+
+msgid "Industrial Zone"
+msgstr "Khu Công Nghiệp"
+
+msgid "Invalid slot."
+msgstr "Ô trang bị không hợp lệ."
+
+msgid "Iron Fortress"
+msgstr "Pháo Đài Sắt"
+
+msgid "Item does not fit this slot."
+msgstr "Vật phẩm không vừa ô này."
+
+msgid "Item is locked."
+msgstr "Vật phẩm chưa mở khóa."
+
+msgid "Item not found."
+msgstr "Không tìm thấy vật phẩm."
+
+msgid "LOCKED (%d Cr)"
+msgstr "KHÓA (%d xu)"
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Launches sub-zero bolts that chill enemy tanks, slowing movement and fire."
+msgstr "Bắn đạn lạnh làm chậm di chuyển và nhịp bắn của xe địch."
+
+msgid "Lava channels, heated ground and crossings."
+msgstr "Dòng dung nham, vùng đất nóng và cầu vượt."
+
+msgid "Lighter hull with faster top speed and quicker turret traverse for flanking."
+msgstr "Thân nhẹ, chạy nhanh và xoay tháp nhanh để đánh sườn."
+
+msgid "Loader Kit"
+msgstr "Bộ nạp đạn"
+
+msgid "Loadout restored to starter configuration."
+msgstr "Đã khôi phục bộ trang bị khởi đầu."
+
+msgid "Long-Range Piercer"
+msgstr "Xuyên giáp tầm xa"
+
+msgid "Map menu"
+msgstr "Bản đồ"
+
+msgid "Map: %s"
+msgstr "Bản đồ: %s"
+
+msgid "Mobility"
+msgstr "Cơ động"
+
+msgid "Move Speed"
+msgstr "Tốc độ"
+
+msgid "Move Speed Lv.%d (%d%%)"
+msgstr "Tốc độ cấp %d (%d%%)"
+
+msgid "Multi-Shot"
+msgstr "Đạn chùm"
+
+msgid "Multi-Shot (%d-Way)"
+msgstr "Đạn chùm (%d hướng)"
+
+msgid "Need %d more Credits."
+msgstr "Cần thêm %d xu."
+
+msgid "Next"
+msgstr "Tiếp"
+
+msgid "No Passive"
+msgstr "Chưa có đồ thụ động"
+
+msgid "OWNED"
+msgstr "ĐÃ SỞ HỮU"
+
+msgid "Ordnance"
+msgstr "Hỏa lực"
+
+msgid "Owned"
+msgstr "Đã sở hữu"
+
+msgid "PAUSED"
+msgstr "TẠM DỪNG"
+
+msgid "Passive"
+msgstr "Thụ động"
+
+msgid "Piercing Lv.%d (+%d target)"
+msgstr "Xuyên giáp cấp %d (+%d mục tiêu)"
+
+msgid "Piercing Shot"
+msgstr "Đạn xuyên giáp"
+
+msgid "Piercing adds +1 chain jump per level instead of projectile pass-through."
+msgstr "Mỗi cấp xuyên giáp tăng 1 lần lan điện. Đạn dừng khi trúng mục tiêu."
+
+msgid "Piercing expands blast radius (+0.45m/lv) instead of passing through targets."
+msgstr "Xuyên giáp tăng bán kính nổ thêm 0,45 m mỗi cấp. Đạn dừng khi trúng mục tiêu."
+
+msgid "Plasma Cannon"
+msgstr "Pháo plasma"
+
+msgid "Previous"
+msgstr "Trước"
+
+msgid "Projects a temporary energy barrier that blocks incoming damage for 3.0s."
+msgstr "Tạo khiên năng lượng chặn sát thương trong 3 giây."
+
+msgid "Projects short-range thermal jets that ignite targets with burn damage over time."
+msgstr "Phun luồng nhiệt tầm gần khiến mục tiêu chịu sát thương theo thời gian."
+
+msgid "Purchased %s."
+msgstr "Đã mua %s."
+
+msgid "READY"
+msgstr "SẴN SÀNG"
+
+msgid "Railgun"
+msgstr "Pháo điện từ"
+
+msgid "Rapid Fire"
+msgstr "Bắn nhanh"
+
+msgid "Rapid Fire   •   Your tank shoots faster"
+msgstr "Bắn nhanh • Xe của bạn bắn nhanh hơn"
+
+msgid "Rapid Fire Lv.%d (%d%%)"
+msgstr "Bắn nhanh cấp %d (%d%%)"
+
+msgid "Rapid Fire scales cadence (floor 0.06s); Multi-Shot fires tighter rotary bursts."
+msgstr "Bắn nhanh giảm thời gian giữa hai phát xuống tối thiểu 0,06 giây. Đạn chùm bắn loạt hẹp hơn."
+
+msgid "Rapid Suppression"
+msgstr "Áp chế nhanh"
+
+msgid "Reinforced cheek plates and high durability at the cost of slower travel."
+msgstr "Giáp hông gia cố, độ bền cao và tốc độ thấp."
+
+msgid "Reliable medium-caliber cannon with steady cadence and crisp shell velocity."
+msgstr "Pháo cỡ trung với nhịp bắn ổn định và đạn bay nhanh."
+
+msgid "Repair"
+msgstr "Sửa chữa"
+
+msgid "Repair (+%d HP)"
+msgstr "Sửa chữa (+%d máu)"
+
+msgid "Replace %s in this slot?"
+msgstr "Thay %s trong ô này?"
+
+msgid "Reset Default"
+msgstr "Về mặc định"
+
+msgid "Restart"
+msgstr "Chơi lại"
+
+msgid "Restores 35% of max HP immediately. Blocked at full HP without consuming cooldown."
+msgstr "Hồi ngay 35% máu tối đa. Khi đầy máu, kỹ năng không kích hoạt và không tính hồi chiêu."
+
+msgid "Resume"
+msgstr "Tiếp tục"
+
+msgid "Return to HUB"
+msgstr "Về căn cứ"
+
+msgid "Rocket Launcher"
+msgstr "Bệ phóng tên lửa"
+
+msgid "Rotary barrels fire high-cadence light rounds with slight spread."
+msgstr "Cụm nòng xoay bắn đạn nhẹ liên tục với độ tản nhỏ."
+
+msgid "STARTER"
+msgstr "CÓ SẴN"
+
+msgid "Sand gusts, trap zones and a sheltered detour."
+msgstr "Gió cát, khu vực có bẫy và đường vòng có che chắn."
+
+msgid "Select map"
+msgstr "Xác nhận bản đồ"
+
+msgid "Shield"
+msgstr "Khiên"
+
+msgid "Shield %.1fs"
+msgstr "Khiên %.1f giây"
+
+msgid "Shield Active (%.0fs)"
+msgstr "Khiên hoạt động (%.0f giây)"
+
+msgid "Shield Pulse"
+msgstr "Xung khiên"
+
+msgid "Shield Pulse (%.1fs)"
+msgstr "Xung khiên (%.1f giây)"
+
+msgid "Shop"
+msgstr "Cửa hàng"
+
+msgid "Short range; Bullet Speed is fixed. Piercing extends burn duration (+0.6s/lv)."
+msgstr "Tầm ngắn, tốc độ đạn cố định. Xuyên giáp kéo dài thiêu đốt thêm 0,6 giây mỗi cấp."
+
+msgid "Slot cleared."
+msgstr "Đã tháo trang bị khỏi ô."
+
+msgid "Slow mud, toxic pools and raised causeways."
+msgstr "Bùn làm chậm, hồ độc và lối đi trên cao."
+
+msgid "Standard Cannon"
+msgstr "Pháo chuẩn"
+
+msgid "Start match"
+msgstr "Vào trận"
+
+msgid "Surges engine output (+55% speed) for 2.4s to dodge or flank."
+msgstr "Tăng tốc độ 55% trong 2,4 giây để né hoặc đánh sườn."
+
+msgid "Survivability"
+msgstr "Sinh tồn"
+
+msgid "Sustain"
+msgstr "Hồi phục"
+
+msgid "System"
+msgstr "Theo hệ thống"
+
+msgid "Tesla Cannon"
+msgstr "Pháo Tesla"
+
+msgid "This slot cannot be empty."
+msgstr "Ô này không thể để trống."
+
+msgid "Toxic Swamp"
+msgstr "Đầm Lầy Độc"
+
+msgid "Traction"
+msgstr "Bám địa hình"
+
+msgid "Turbo Boost"
+msgstr "Tăng tốc"
+
+msgid "Turbo Boost!"
+msgstr "Tăng tốc!"
+
+msgid "Unequip"
+msgstr "Tháo"
+
+msgid "Unlock in Shop"
+msgstr "Mở khóa ở cửa hàng"
+
+msgid "VICTORY!"
+msgstr "CHIẾN THẮNG!"
+
+msgid "Volcanic Wasteland"
+msgstr "Hoang Địa Núi Lửa"
+
+msgid "WASD to drive   •   Drive up to the Rapid Fire pickup"
+msgstr "WASD di chuyển • Lái tới vật phẩm Bắn nhanh"
+
+msgid "WASD to drive   •   Mouse to aim   •   Hold Space to fire"
+msgstr "WASD di chuyển • Chuột để ngắm • Giữ Space để bắn"
+
+msgid "Weapon"
+msgstr "Vũ khí"
+
+msgid "Weapons"
+msgstr "Vũ khí"
+
+msgid "Your tank was destroyed."
+msgstr "Xe tăng của bạn đã bị phá hủy."
+
+msgid "[color=#ffc183]Fire %d%%[/color]    [color=#9bea9c]Speed %d%%[/color]    [color=#ffabab]Damage %d%%[/color]\n[color=#dfb6ff]Volley ×%d[/color]    [color=#a0f2fa]Pierce %d[/color]    [color=#ffe996]Shell %d%%[/color]"
+msgstr "[color=#ffc183]Bắn %d%%[/color]    [color=#9bea9c]Tốc %d%%[/color]    [color=#ffabab]Sát thương %d%%[/color]\n[color=#dfb6ff]Loạt ×%d[/color]    [color=#a0f2fa]Xuyên %d[/color]    [color=#ffe996]Đạn %d%%[/color]"
+
+msgid "Stat comparison"
+msgstr "So sánh chỉ số"
+
+msgid "WASD to drive   •   Automatic aim and fire"
+msgstr "WASD di chuyển • Tự ngắm và bắn"

@@ -356,6 +356,18 @@ PROMPT_SOURCES = {
     "p6_15_16_finish_pve_visuals.md": tuple(aliases for aliases, _, _ in P6_EXTRA_VFX_PACKS)
     + tuple(aliases for aliases, _ in BRANDING_PACKS),
     "p6_10_12_gameplay_texture_polish_3x3.md": tuple(aliases for aliases, _ in P6_POLISH_PACKS),
+    "p10_hub_garage_combat_3x3.md": (
+        ("p10_hub_navigation_3x3", "001-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"),
+        ("p10_garage_ui_components_3x3", "002-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"),
+        ("p10_chassis_model_refs_3x3", "003-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"),
+        ("p10_weapon_model_refs_3x3", "004-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"),
+        ("p10_shop_equipment_icons_3x3", "005-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"),
+        ("p10_ability_hud_icons_3x3", "006-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"),
+        ("p10_shield_pulse_flipbook_3x3", "007-create-exactly-one-original-3-3-shield-pulse-vfx-png-flipboo"),
+        ("p10_turbo_boost_flipbook_3x3", "008-create-exactly-one-original-3-3-turbo-boost-vfx-png-flipbook"),
+        ("p10_field_repair_flipbook_3x3", "009-create-exactly-one-original-3-3-field-repair-vfx-png-flipboo"),
+        ("p10_hub_hangar_background", "010-create-exactly-one-original-1920-1080-png-named-p10-hub-hang"),
+    ),
 }
 
 
@@ -377,6 +389,7 @@ def archive_completed_prompts() -> None:
             ARCHIVE_DIR,
             os.path.join(ARCHIVE_DIR, "p6_atlases"),
             os.path.join(ARCHIVE_DIR, "p8_atlases"),
+            os.path.join(ARCHIVE_DIR, "p10_atlases"),
             os.path.join(REFS_DIR, "map_concepts"),
         )
         for path in glob.glob(os.path.join(directory, "*.png"))
@@ -667,6 +680,145 @@ def adapt_p8_surface_atlas(src_path: str, fname: str) -> bool:
     return False
 
 
+P10_ICON_PACKS = (
+    (("p10_hub_navigation_3x3", "001-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"), (
+        "ui_p10_hub_navigation_play", "ui_p10_hub_navigation_garage", "ui_p10_hub_navigation_arsenal",
+        "ui_p10_hub_navigation_shop", "ui_p10_hub_navigation_chassis", "ui_p10_hub_navigation_abilities",
+        "ui_p10_hub_navigation_equipment", "ui_p10_hub_navigation_back", "ui_p10_hub_navigation_settings",
+    )),
+    (("p10_shop_equipment_icons_3x3", "005-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"), (
+        "ui_p10_shop_equipment_icons_credit", "ui_p10_shop_equipment_icons_armor_plate",
+        "ui_p10_shop_equipment_icons_grippy_tracks", "ui_p10_shop_equipment_icons_loader_kit",
+        "ui_p10_shop_equipment_icons_owned", "ui_p10_shop_equipment_icons_locked",
+        "ui_p10_shop_equipment_icons_equipped", "ui_p10_shop_equipment_icons_reward",
+        "ui_p10_shop_equipment_icons_insufficient_credits",
+    )),
+    (("p10_ability_hud_icons_3x3", "006-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na"), (
+        "ui_p10_ability_hud_icons_shield_pulse", "ui_p10_ability_hud_icons_turbo_boost",
+        "ui_p10_ability_hud_icons_field_repair", "ui_p10_ability_hud_icons_slot_empty",
+        "ui_p10_ability_hud_icons_keycap_blank", "ui_p10_ability_hud_icons_cooldown_ring",
+        "ui_p10_ability_hud_icons_ready_rim", "ui_p10_ability_hud_icons_active_rim",
+        "ui_p10_ability_hud_icons_blocked_badge",
+    )),
+)
+
+P10_UI_CHROME_PREFIXES = ("p10_garage_ui_components_3x3", "002-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na")
+P10_UI_CHROME_SPECS = (
+    ("ui_p10_garage_ui_components_panel_frame", (128, 128)),
+    ("ui_p10_garage_ui_components_item_card", (128, 128)),
+    ("ui_p10_garage_ui_components_item_card_selected", (128, 128)),
+    ("ui_p10_garage_ui_components_item_card_locked", (128, 128)),
+    ("ui_p10_garage_ui_components_action_default", (160, 64)),
+    ("ui_p10_garage_ui_components_action_focused", (160, 64)),
+    ("ui_p10_garage_ui_components_action_pressed", (160, 64)),
+    ("ui_p10_garage_ui_components_slot_frame", (96, 96)),
+    ("ui_p10_garage_ui_components_stat_bar_track", (160, 32)),
+)
+
+P10_CHASSIS_PREFIXES = ("p10_chassis_model_refs_3x3", "003-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na")
+P10_CHASSIS_REFS = (
+    "ref_p10_chassis_model_refs_vanguard_top", "ref_p10_chassis_model_refs_vanguard_side", "ref_p10_chassis_model_refs_vanguard_three_quarter",
+    "ref_p10_chassis_model_refs_scout_top", "ref_p10_chassis_model_refs_scout_side", "ref_p10_chassis_model_refs_scout_three_quarter",
+    "ref_p10_chassis_model_refs_bulwark_top", "ref_p10_chassis_model_refs_bulwark_side", "ref_p10_chassis_model_refs_bulwark_three_quarter",
+)
+
+P10_WEAPON_PREFIXES = ("p10_weapon_model_refs_3x3", "004-create-an-original-tank-chaos-low-poly-arcade-asset-sheet-na")
+P10_WEAPON_REFS = (
+    "ref_p10_weapon_model_refs_standard_cannon", "ref_p10_weapon_model_refs_gatling_gun", "ref_p10_weapon_model_refs_rocket_launcher",
+    "ref_p10_weapon_model_refs_railgun", "ref_p10_weapon_model_refs_tesla_cannon", "ref_p10_weapon_model_refs_cryo_cannon",
+    "ref_p10_weapon_model_refs_flamethrower", "ref_p10_weapon_model_refs_plasma_cannon", "ref_p10_weapon_model_refs_mounting_ring",
+)
+P10_VFX_PACKS = (
+    (("p10_shield_pulse_flipbook_3x3", "007-create-exactly-one-original-3-3-shield-pulse-vfx-png-flipboo"), "shield_pulse"),
+    (("p10_turbo_boost_flipbook_3x3", "008-create-exactly-one-original-3-3-turbo-boost-vfx-png-flipbook"), "turbo_boost"),
+    (("p10_field_repair_flipbook_3x3", "009-create-exactly-one-original-3-3-field-repair-vfx-png-flipboo"), "field_repair"),
+)
+
+P10_BG_PREFIXES = ("p10_hub_hangar_background", "010-create-exactly-one-original-1920-1080-png-named-p10-hub-hang")
+
+
+def _extract_centered_icon(cell: Image.Image, target_size: int = 64, pad: int = 4) -> Image.Image:
+    rgba = cell.convert("RGBA")
+    alpha = rgba.getchannel("A")
+    if alpha.getextrema()[0] == 255:
+        rgba = remove_white_bg_floodfill(rgba, threshold=236)
+        alpha = rgba.getchannel("A")
+    bounds = alpha.point(lambda v: 255 if v >= 16 else 0).getbbox()
+    if not bounds:
+        raise ValueError("Empty P10 icon cell")
+    cropped = rgba.crop(bounds)
+    inner = target_size - 2 * pad
+    cropped.thumbnail((inner, inner), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
+    canvas.paste(cropped, ((target_size - cropped.width) // 2, (target_size - cropped.height) // 2), cropped)
+    return canvas
+
+
+def adapt_p10_atlas(src_path: str, fname: str) -> bool:
+    ui_dir = os.path.join(ROOT, "assets", "ui")
+    os.makedirs(ui_dir, exist_ok=True)
+
+    for aliases, names in P10_ICON_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        with Image.open(src_path) as source:
+            for cell, out_name in zip(split_3x3(source.convert("RGBA")), names):
+                _extract_centered_icon(cell, 64, 4).save(os.path.join(ui_dir, f"{out_name}.png"), "PNG")
+        return True
+
+    if fname.startswith(P10_UI_CHROME_PREFIXES):
+        with Image.open(src_path) as source:
+            for cell, (out_name, size) in zip(split_3x3(source.convert("RGBA")), P10_UI_CHROME_SPECS):
+                alpha = cell.getchannel("A")
+                if alpha.getextrema()[0] == 255:
+                    cell = remove_white_bg_floodfill(cell, threshold=236)
+                    alpha = cell.getchannel("A")
+                bounds = alpha.point(lambda v: 255 if v >= 16 else 0).getbbox()
+                if not bounds:
+                    raise ValueError(f"Empty UI chrome cell {out_name}")
+                item = cell.crop(bounds).resize(size, Image.Resampling.LANCZOS)
+                item.save(os.path.join(ui_dir, f"{out_name}.png"), "PNG")
+        return True
+
+    # Catalog cards are rendered from the runtime geometry by render_tank_catalog.gd.
+    if fname.startswith(P10_CHASSIS_PREFIXES):
+        ref_dir = os.path.join(REFS_DIR, "p10_chassis")
+        os.makedirs(ref_dir, exist_ok=True)
+        with Image.open(src_path) as source:
+            for cell, ref_name in zip(split_3x3(source.convert("RGB")), P10_CHASSIS_REFS):
+                cell.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(ref_dir, f"{ref_name}.png"), "PNG")
+        return True
+
+    if fname.startswith(P10_WEAPON_PREFIXES):
+        ref_dir = os.path.join(REFS_DIR, "p10_weapons")
+        os.makedirs(ref_dir, exist_ok=True)
+        with Image.open(src_path) as source:
+            for cell, ref_name in zip(split_3x3(source.convert("RGB")), P10_WEAPON_REFS):
+                cell.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(ref_dir, f"{ref_name}.png"), "PNG")
+        return True
+
+    for aliases, vfx_name in P10_VFX_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        atlas = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
+        with Image.open(src_path) as source:
+            for idx, cell in enumerate(split_3x3(source.convert("RGBA"))):
+                if cell.getchannel("A").getextrema()[0] == 255:
+                    cell = remove_white_bg_floodfill(cell, threshold=236)
+                frame = cell.resize((128, 128), Image.Resampling.LANCZOS)
+                atlas.paste(frame, ((idx % 3) * 128, (idx // 3) * 128))
+        atlas.save(os.path.join(VFX_DIR, f"vfx_{vfx_name}_3x3.png"), "PNG")
+        return True
+
+    if fname.startswith(P10_BG_PREFIXES):
+        with Image.open(src_path) as source:
+            bg = source.convert("RGB").resize((1920, 1080), Image.Resampling.LANCZOS)
+            bg.save(os.path.join(ui_dir, "ui_p10_hub_hangar_background.png"), "PNG")
+        return True
+
+    return False
+
+
 def main() -> None:
     os.makedirs(ARCHIVE_DIR, exist_ok=True)
     os.makedirs(ARCHIVE_PROMPTS_DIR, exist_ok=True)
@@ -688,6 +840,12 @@ def main() -> None:
             os.makedirs(destination, exist_ok=True)
             archive_file(src_path, destination)
             print(f"[P8] Adapted 9 surface textures and archived {fname}")
+
+        elif adapt_p10_atlas(src_path, fname):
+            destination = os.path.join(ARCHIVE_DIR, "p10_atlases")
+            os.makedirs(destination, exist_ok=True)
+            archive_file(src_path, destination)
+            print(f"[P10] Adapted and archived {fname}")
 
         elif adapt_p6_atlas(src_path, fname):
             destination = os.path.join(ARCHIVE_DIR, "p6_atlases")

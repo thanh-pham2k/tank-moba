@@ -7,7 +7,7 @@ static var _sounds: Dictionary = {}
 
 
 static func sound(parent: Node3D, position: Vector3, cue: Cue) -> void:
-	if DisplayServer.get_name() == "headless":
+	if not ProjectSettings.get_setting("tank_chaos/sound_effects_enabled", true) or DisplayServer.get_name() == "headless":
 		return
 	if not _sounds.has(cue):
 		_sounds[cue] = _make_sound(cue)

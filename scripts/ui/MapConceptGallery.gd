@@ -21,9 +21,34 @@ const MAPS := [
 @onready var _back: Button = $Content/Navigation/Back
 var _index := 0
 var _selected := 0
+var _dots: Array[Panel] = []
 
 
 func _ready() -> void:
+	add_theme_stylebox_override("panel", UIThemeHelper.make_window_panel_style(18.0))
+	var nav := $Content/Navigation
+	UIThemeHelper.style_pill_button(nav.get_node("Previous") as Button, true, 18)
+	UIThemeHelper.style_pill_button(nav.get_node("Next") as Button, true, 18)
+	UIThemeHelper.style_pill_button(nav.get_node("Select") as Button, true, 18)
+	UIThemeHelper.style_pill_button(_back, false, 18)
+	nav.get_node("Previous").text = "<"
+	nav.get_node("Next").text = ">"
+	nav.get_node("Select").text = "Chọn bản đồ"
+	_back.text = "Quay lại"
+
+	# Add pagination dots above Navigation
+	var dots_row := HBoxContainer.new()
+	dots_row.name = "Dots"
+	dots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	dots_row.add_theme_constant_override("separation", 8)
+	$Content.add_child(dots_row)
+	$Content.move_child(dots_row, nav.get_index())
+	for _i in range(MAPS.size()):
+		var dot := Panel.new()
+		dot.custom_minimum_size = Vector2(10, 10)
+		dots_row.add_child(dot)
+		_dots.append(dot)
+
 	$Content/Navigation/Previous.pressed.connect(func(): _show_map(_index - 1))
 	$Content/Navigation/Next.pressed.connect(func(): _show_map(_index + 1))
 	$Content/Navigation/Select.pressed.connect(func():
@@ -52,6 +77,11 @@ func _show_map(index: int) -> void:
 	_description.text = entry[1]
 	_preview.texture = entry[2]
 	_position_label.text = "%d / %d" % [_index + 1, MAPS.size()]
+	for i in range(_dots.size()):
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = UIThemeHelper.COL_AMBER_BRIGHT if i == _index else Color("#33445e")
+		sb.set_corner_radius_all(99)
+		_dots[i].add_theme_stylebox_override("panel", sb)
 
 
 func get_selected_name() -> String:

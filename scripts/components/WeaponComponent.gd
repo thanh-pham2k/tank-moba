@@ -15,6 +15,7 @@ var _muzzle: Marker3D
 var _muzzle_flash: Sprite3D
 var _stats: TankStats
 var _progression: TankProgressionComponent
+var _weapon_def: WeaponDef
 var _cooldown_timer: float = 0.0
 var _flash_timer: float = 0.0
 var _barrel: Node3D
@@ -27,7 +28,8 @@ func setup(
 	muzzle: Marker3D,
 	stats: TankStats,
 	progression: TankProgressionComponent = null,
-	muzzle_flash: Sprite3D = null
+	muzzle_flash: Sprite3D = null,
+	weapon_def: WeaponDef = null
 ) -> void:
 	_owner_body = owner_body
 	_turret = turret
@@ -37,6 +39,7 @@ func setup(
 	_muzzle = muzzle
 	_stats = stats
 	_progression = progression
+	_weapon_def = weapon_def
 	_muzzle_flash = muzzle_flash
 	_cooldown_timer = 0.0
 	_flash_timer = 0.0
@@ -114,11 +117,14 @@ func fire() -> Node3D:
 
 	var first_proj: Node3D = null
 	var half := float(count - 1) * 0.5
+	var energy_pierce := _progression.piercing_level if _progression != null else 0
 	for i in range(count):
 		var angle_offset := deg_to_rad((float(i) - half) * spread_deg)
+		if _weapon_def != null and _weapon_def.spread_deg > 0.0:
+			angle_offset += deg_to_rad(randf_range(-_weapon_def.spread_deg, _weapon_def.spread_deg))
 		var dir := base_dir.rotated(Vector3.UP, angle_offset)
 		var pellet_damage := damage
-		if angle_offset != 0.0 and _progression != null:
+		if i != int(floor(half)) and count > 1 and _progression != null:
 			pellet_damage *= _progression.side_projectile_damage_ratio
 		var proj := PROJECTILE_SCENE.instantiate()
 		container.add_child(proj)
@@ -131,7 +137,9 @@ func fire() -> Node3D:
 			_stats.team,
 			shooter_rid,
 			pierce,
-			launch_origin
+			launch_origin,
+			_weapon_def,
+			energy_pierce
 		)
 		if first_proj == null:
 			first_proj = proj

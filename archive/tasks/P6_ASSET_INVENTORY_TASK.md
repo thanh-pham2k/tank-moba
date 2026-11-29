@@ -21,7 +21,7 @@ Task liên quan: [Chỉnh đồ họa gameplay](P6_GAMEPLAY_VISUAL_POLISH_TASK.m
 | Đạn và VFX giao tranh | Chớp đầu nòng đã gắn. Dùng flipbook va đá, vỡ tường và các ảnh nổ, tia lửa, khói hiện có để thử. | Cân nhắc prompt tia trúng giáp, lóe khiên hoặc xe bị hạ nếu các sự kiện vẫn khó phân biệt sau khi tích hợp. |
 | Energy, HUD và minimap | Dùng bộ icon và giao diện hiện có. Minimap lấy dữ liệu từ Arena. | Soạn marker mục tiêu hoặc chỉ dẫn nếu playtest cho thấy cần thêm tín hiệu. |
 | Nhận diện và phát hành | Để sau khi đồ họa gameplay được chốt. | Logo, icon ứng dụng, splash nếu cần, key art và ảnh bìa. Ảnh chụp phát hành lấy từ build Godot. |
-| Âm thanh | [Đã có bộ prompt âm thanh](../docs/sfx_prompts/p6_09_gameplay_sfx.md). | Tạm hoãn theo ưu tiên hiện tại. |
+| Âm thanh | [Đã có bộ prompt âm thanh](../../docs/sfx_prompts/p6_09_gameplay_sfx.md). | Tạm hoãn theo ưu tiên hiện tại. |
 
 ## Ưu tiên khi mở lại
 
@@ -31,16 +31,16 @@ Thử xe và khiên bằng asset hiện có trước. Nếu có nhu cầu tạo 
 
 Xe, khiên, mép đường ở rìa rừng và hai hiệu ứng va đá/vỡ gạch đã thử được với bộ hiện có. Các điều kiện trong bảng vẫn là tiêu chí để quyết định khi cần prompt. Nếu điểm thiếu xuất hiện sau khi người dùng chơi thử, soạn prompt cho đúng hạng mục và chờ file gốc được cấp.
 
-Đã chuẩn bị [Pack 10–12](../archive/asset_prompts/p6_10_12_gameplay_texture_polish_3x3.md) để người dùng có thể cấp đồng thời atlas decal giáp, mask cỏ–đất và chi tiết props. Ba PNG đã adapt và được lưu cùng prompt trong archive.
+Đã chuẩn bị [Pack 10–12](../asset_prompts/p6_10_12_gameplay_texture_polish_3x3.md) để người dùng có thể cấp đồng thời atlas decal giáp, mask cỏ–đất và chi tiết props. Ba PNG đã adapt và được lưu cùng prompt trong archive.
 
-Đã tích hợp [Pack 13 — Phản hồi giao tranh](../archive/asset_prompts/p6_13_combat_feedback_vfx_3x3.md), gồm ba flipbook cho trúng giáp, khiên chặn đạn và xe bị hạ. Ba PNG nguồn và prompt đã vào archive.
+Đã tích hợp [Pack 13 — Phản hồi giao tranh](../asset_prompts/p6_13_combat_feedback_vfx_3x3.md), gồm ba flipbook cho trúng giáp, khiên chặn đạn và xe bị hạ. Ba PNG nguồn và prompt đã vào archive.
 
-Bộ tiếp theo là [Pack 14 — Marker chiến thuật](../archive/asset_prompts/p6_14_tactical_markers_3x3.md). Ưu tiên khóa mục tiêu, cảnh báo NPC và dấu đối thủ cuối. Atlas đã adapt, các marker chính đã gắn.
+Bộ tiếp theo là [Pack 14 — Marker chiến thuật](../asset_prompts/p6_14_tactical_markers_3x3.md). Ưu tiên khóa mục tiêu, cảnh báo NPC và dấu đối thủ cuối. Atlas đã adapt, các marker chính đã gắn.
 
-Danh sách bàn giao còn lại cho PvE: [Pack 14–16 và prompt](../archive/asset_prompts/p6_15_16_finish_pve_visuals.md). Gồm sáu PNG cho marker, hai hiệu ứng phụ và nhận diện phát hành. Ảnh gameplay sẽ chụp từ Godot.
+Danh sách bàn giao còn lại cho PvE: [Pack 14–16 và prompt](../asset_prompts/p6_15_16_finish_pve_visuals.md). Gồm sáu PNG cho marker, hai hiệu ứng phụ và nhận diện phát hành. Ảnh gameplay sẽ chụp từ Godot.
 
-Xem [checklist hoàn thiện PvE](PVE_RELEASE_CHECKLIST.md) để theo dõi tích hợp, playtest, QA và export sau khi nhận ảnh.
+Xem [checklist hoàn thiện PvE](../../task/PVE_RELEASE_CHECKLIST.md) để theo dõi tích hợp, playtest, QA và export sau khi nhận ảnh.
 
-[Pack 17 — Texture mặt trên xe](../archive/asset_prompts/p6_17_tank_top_surfaces_3x3.md) bổ sung ba bề mặt cho mỗi vai trò. Đã adapt một PNG 3×3 và gắn mặt trên cho cả ba vai trò. Đã chụp đối chiếu ở camera gameplay.
+[Pack 17 — Texture mặt trên xe](../asset_prompts/p6_17_tank_top_surfaces_3x3.md) bổ sung ba bề mặt cho mỗi vai trò. Đã adapt một PNG 3×3 và gắn mặt trên cho cả ba vai trò. Đã chụp đối chiếu ở camera gameplay.
 
-Sau khi xem ảnh Pack 17, chuẩn bị [Pack 18–20](../archive/asset_prompts/p6_18_20_tank_visual_refinement_3x3.md) cho silhouette, giáp gọn hơn và tham chiếu khiên/đế Energy. Đã adapt và áp dụng hình khối, texture, khiên và đế Energy. [Pack 21](../archive/asset_prompts/p6_21_tank_mechanical_details_3x3.md) đã cắt. Ba chi tiết cơ khí đang dùng trong game, các ô còn lại để đối chiếu.
+Sau khi xem ảnh Pack 17, chuẩn bị [Pack 18–20](../asset_prompts/p6_18_20_tank_visual_refinement_3x3.md) cho silhouette, giáp gọn hơn và tham chiếu khiên/đế Energy. Đã adapt và áp dụng hình khối, texture, khiên và đế Energy. [Pack 21](../asset_prompts/p6_21_tank_mechanical_details_3x3.md) đã cắt. Ba chi tiết cơ khí đang dùng trong game, các ô còn lại để đối chiếu.

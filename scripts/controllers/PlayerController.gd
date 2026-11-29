@@ -55,6 +55,21 @@ func clear_manual_input() -> void:
 	_manual_firing = false
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if tank == null or not tank.is_alive() or get_tree().paused:
+		return
+	if event.is_action_pressed("ability_1"):
+		trigger_ability(0)
+	elif event.is_action_pressed("ability_2"):
+		trigger_ability(1)
+
+
+func trigger_ability(slot: int) -> Dictionary:
+	if tank == null or tank.ability_component == null:
+		return {"ok": false, "reason": "unavailable", "message": ""}
+	return tank.ability_component.try_activate(slot)
+
+
 func _physics_process(delta: float) -> void:
 	if tank == null or not tank.is_alive():
 		return

@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/tanks/BaseTank.gd" id="1_tank"]
 [ext_resource type="Script" path="res://scripts/components/MovementComponent.gd" id="2_move"]
@@ -6,77 +6,10 @@
 [ext_resource type="Script" path="res://scripts/components/WeaponComponent.gd" id="4_wpn"]
 [ext_resource type="Script" path="res://scripts/components/TankProgressionComponent.gd" id="5_prog"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/tex_track_links.png" id="6_tracks"]
-[ext_resource type="Texture2D" path="res://assets/textures/tex_barrel_gunmetal.png" id="7_barrel"]
 [ext_resource type="Texture2D" path="res://assets/vfx/vfx_muzzle_flash_3x3.png" id="8_flash"]
-[ext_resource type="Texture2D" path="res://assets/textures/tex_trim_steel.png" id="trim_steel"]
-
-[ext_resource type="Texture2D" path="res://assets/textures/decal_tank_tow_eye_pair.png" id="detail_front"]
-[ext_resource type="Texture2D" path="res://assets/textures/decal_tank_mantlet_trim.png" id="detail_mantlet"]
-[ext_resource type="Texture2D" path="res://assets/textures/decal_tank_track_pad_inset.png" id="detail_tread"]
-[ext_resource type="Texture2D" path="res://assets/textures/decal_engine_vent.png" id="detail_vent"]
-[ext_resource type="Texture2D" path="res://assets/textures/decal_turret_hatch.png" id="detail_hatch"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.84, 0.65, 0.84)
-
-[sub_resource type="CylinderMesh" id="Mesh_armor_hull"]
-top_radius = 0.34
-bottom_radius = 0.38
-height = 0.27
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="Mat_dark_trim"]
-albedo_color = Color(0.55, 0.62, 0.70, 1)
-albedo_texture = ExtResource("trim_steel")
-uv1_triplanar = true
-metallic = 0.22
-roughness = 0.58
-
-[sub_resource type="CylinderMesh" id="Mesh_turret_collar"]
-top_radius = 0.29
-bottom_radius = 0.31
-height = 0.065
-radial_segments = 8
-
-[sub_resource type="CylinderMesh" id="Mesh_hatch"]
-top_radius = 0.105
-bottom_radius = 0.125
-height = 0.04
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tracks"]
-albedo_color = Color(0.85, 0.87, 0.90, 1)
-albedo_texture = ExtResource("6_tracks")
-uv1_triplanar = true
-uv1_scale = Vector3(2, 2, 2)
-roughness = 0.82
-
-[sub_resource type="CylinderMesh" id="Mesh_track"]
-top_radius = 0.37
-bottom_radius = 0.41
-height = 0.28
-radial_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_turret"]
-top_radius = 0.225
-bottom_radius = 0.275
-height = 0.36
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_barrel"]
-albedo_color = Color(0.92, 0.94, 0.98, 1)
-albedo_texture = ExtResource("7_barrel")
-uv1_triplanar = true
-uv1_scale = Vector3(2, 2, 2)
-metallic = 0.25
-roughness = 0.48
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
-top_radius = 0.085
-bottom_radius = 0.07
-height = 0.65
-radial_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shield"]
 transparency = 1
@@ -117,93 +50,16 @@ shape = SubResource("BoxShape3D_body")
 [node name="Chassis" type="Node3D" parent="Visual"]
 
 [node name="ChassisMesh" type="MeshInstance3D" parent="Visual/Chassis"]
-position = Vector3(0, 0.225, 0)
-scale = Vector3(1.02, 1, 1.27)
-mesh = SubResource("Mesh_armor_hull")
-
-[node name="GlacisDetail" type="Sprite3D" parent="Visual/Chassis"]
-position = Vector3(0, 0.365, -0.31)
-rotation = Vector3(-1.5707963, 0, 0)
-pixel_size = 0.0019
-modulate = Color(1, 1, 1, 0.88)
-texture = ExtResource("detail_front")
-
-[node name="VentDetail" type="Sprite3D" parent="Visual/Chassis"]
-position = Vector3(0, 0.365, 0.29)
-rotation = Vector3(-1.5707963, 0, 0)
-pixel_size = 0.0018
-modulate = Color(1, 1, 1, 0.88)
-texture = ExtResource("detail_vent")
-
-[node name="Tracks" type="Node3D" parent="Visual/Chassis"]
-
-[node name="TrackLeft" type="MeshInstance3D" parent="Visual/Chassis/Tracks"]
-position = Vector3(-0.33, 0.14, 0)
-scale = Vector3(0.29, 1, 1.15)
-material_override = SubResource("StandardMaterial3D_tracks")
-mesh = SubResource("Mesh_track")
-
-[node name="TrackRight" type="MeshInstance3D" parent="Visual/Chassis/Tracks"]
-position = Vector3(0.33, 0.14, 0)
-scale = Vector3(0.29, 1, 1.15)
-material_override = SubResource("StandardMaterial3D_tracks")
-mesh = SubResource("Mesh_track")
-
-[node name="TreadDetailRight" type="Sprite3D" parent="Visual/Chassis"]
-position = Vector3(0.33, 0.284, 0.20)
-rotation = Vector3(-1.5707963, 0, 0)
-scale = Vector3(0.8, 1, 1)
-pixel_size = 0.0018
-modulate = Color(1, 1, 1, 0.78)
-texture = ExtResource("detail_tread")
-
-[node name="TreadDetailLeft" type="Sprite3D" parent="Visual/Chassis"]
-position = Vector3(-0.33, 0.284, 0.20)
-rotation = Vector3(-1.5707963, 0, 0)
-scale = Vector3(0.8, 1, 1)
-pixel_size = 0.0018
-modulate = Color(1, 1, 1, 0.78)
-texture = ExtResource("detail_tread")
 
 [node name="Turret" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
 
 [node name="TurretBody" type="MeshInstance3D" parent="Visual/Turret"]
-mesh = SubResource("CylinderMesh_turret")
-
-[node name="TurretCollar" type="MeshInstance3D" parent="Visual/Turret"]
-position = Vector3(0, -0.105, 0)
-mesh = SubResource("Mesh_turret_collar")
-material_override = SubResource("Mat_dark_trim")
-
-[node name="Hatch" type="MeshInstance3D" parent="Visual/Turret"]
-position = Vector3(0, 0.193, 0.075)
-mesh = SubResource("Mesh_hatch")
-material_override = SubResource("Mat_dark_trim")
-
-[node name="HatchDetail" type="Sprite3D" parent="Visual/Turret"]
-position = Vector3(0, 0.214, 0.075)
-rotation = Vector3(-1.5707963, 0, 0)
-pixel_size = 0.0016
-modulate = Color(1, 1, 1, 0.85)
-texture = ExtResource("detail_hatch")
 
 [node name="RoleDetail" type="Sprite3D" parent="Visual/Turret"]
-position = Vector3(0, 0.216, 0.075)
+position = Vector3(0, 0.241, 0.061)
 rotation = Vector3(-1.5707963, 0, 0)
-pixel_size = 0.0020
-
-[node name="MantletDetail" type="Sprite3D" parent="Visual/Turret"]
-position = Vector3(0, 0.188, -0.165)
-rotation = Vector3(-1.5707963, 0, 0)
-pixel_size = 0.0018
-modulate = Color(1, 1, 1, 0.88)
-texture = ExtResource("detail_mantlet")
-
-[node name="Barrel" type="MeshInstance3D" parent="Visual/Turret"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.435)
-material_override = SubResource("StandardMaterial3D_barrel")
-mesh = SubResource("CylinderMesh_barrel")
+pixel_size = 0.0017
 
 [node name="Muzzle" type="Marker3D" parent="Visual/Turret"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.76)

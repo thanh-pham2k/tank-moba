@@ -70,7 +70,8 @@ func _test_intro() -> void:
 		if player.progression_component.rapid_fire_level > 0:
 			break
 	Input.action_release("move_up")
-	_assert(player.progression_component.rapid_fire_level == 1 and "shoots faster" in main.hud.toast_label.text,
+	_assert(player.progression_component.rapid_fire_level == 1
+		and main.hud.toast_label.text == tr("Rapid Fire   •   Your tank shoots faster"),
 		"Driving straight with W collects Rapid Fire and explains its effect")
 	_assert(main.hud.toast_icon.visible and main.hud.toast_icon.texture == EnergyCatalog.icon_for(
 		EnergyCatalog.create(EnergyType.Kind.RAPID_FIRE)), "Pickup notification uses the matching Energy icon")
@@ -277,20 +278,20 @@ func _run_all_tests() -> void:
 	player.collect_energy(EnergyCatalog.create(EnergyType.Kind.MULTI_SHOT)) # test cap at Lv.2
 	_assert(prog.multi_shot_level == 2 and prog.get_projectile_count() == 5, "Multi-Shot capped at Lv.2 (5-way)")
 
-	var hull_top := player.chassis_mesh.get_surface_override_material(1) as StandardMaterial3D
-	var turret_top := player.turret_mesh.get_surface_override_material(1) as StandardMaterial3D
-	var track := player.get_node("Visual/Chassis/Tracks/TrackLeft") as MeshInstance3D
-	var track_top := track.get_surface_override_material(1) as StandardMaterial3D
-	_assert(hull_top.albedo_texture == player.top_textures[0] and turret_top.albedo_texture == player.top_textures[1]
-		and track_top.albedo_texture == player.top_textures[2], "Each tank face has its own top texture")
+	var armor := player.chassis_mesh.material_override as StandardMaterial3D
+	var tracks := player.get_node("Visual/Chassis/ChassisDetails/TrackBelts") as MeshInstance3D
+	var belt := tracks.material_override as StandardMaterial3D
+	var belt_color := belt.albedo_color
+	_assert(player.chassis_mesh.mesh is ArrayMesh and player.turret_mesh.mesh is ArrayMesh
+		and armor == player.turret_mesh.material_override and armor.albedo_color == player.team_color,
+		"Rounded chassis and turret share the tank's team material")
 
-	# Repair clamped to max_hp
+	# Hit feedback flashes armor without recoloring the wheel and track set.
 	_assert(player.take_damage(40.0, 1) == BaseTank.HitResult.DAMAGED, "Hostile hit reports armor damage")
-	_assert(hull_top.albedo_texture == null and turret_top.albedo_texture == null
-		and track_top.albedo_texture == player.top_textures[2], "Hit flash affects armor faces and preserves track texture")
+	_assert(armor.albedo_color == Color.WHITE and belt.albedo_color == belt_color,
+		"Hit flash affects armor and preserves track color")
 	await _step_physics(8)
-	_assert(hull_top.albedo_texture == player.top_textures[0] and turret_top.albedo_texture == player.top_textures[1],
-		"Hit flash restores the face-specific armor textures")
+	_assert(armor.albedo_color == player.team_color, "Hit flash restores the tank's team color")
 	var hp_after_hit := player.health_component.current_hp
 	player.collect_energy(EnergyCatalog.create(EnergyType.Kind.REPAIR))
 	_assert(player.health_component.current_hp > hp_after_hit, "Repair restores HP")
