@@ -5,6 +5,9 @@ extends SubViewportContainer
 
 const PLAYER_TANK_SCENE := preload("res://scenes/tanks/PlayerTank.tscn")
 
+@export var auto_rotate := false
+@export var drag_sensitivity := 0.01
+
 var show_platform := false
 
 var _viewport: SubViewport
@@ -14,12 +17,14 @@ var _preview_weapon := ""
 var _turntable: Node3D
 var _tank: BaseTank
 var _current_loadout: Dictionary = {}
+var _dragging := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	stretch = true
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_build_rig()
 	if not _current_loadout.is_empty():
 		set_loadout(_current_loadout)
@@ -72,6 +77,10 @@ func _build_rig() -> void:
 	_add_contact_shadow()
 
 	_tank = PLAYER_TANK_SCENE.instantiate() as BaseTank
+	_tank.remove_from_group("player")
+	_tank.set_meta("preview_only", true)
+	_tank.collision_layer = 0
+	_tank.collision_mask = 0
 	# Disable gameplay physics/controllers on the visual preview instance.
 	_tank.set_process(false)
 	_tank.set_physics_process(false)
@@ -140,13 +149,40 @@ func _add_contact_shadow() -> void:
 
 
 func _process(delta: float) -> void:
-	if _turntable != null and is_visible_in_tree():
+	if auto_rotate and _turntable != null and is_visible_in_tree():
 		_turntable.rotation.y += delta * 0.55
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _turntable == null:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = mb.pressed
+			mouse_default_cursor_shape = Control.CURSOR_DRAG if _dragging else Control.CURSOR_POINTING_HAND
+			if mb.pressed and mb.double_click:
+				_turntable.rotation.y = 0.0
+			accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		_turntable.rotation.y += (event as InputEventMouseMotion).relative.x * drag_sensitivity
+		accept_event()
+	elif event is InputEventScreenDrag:
+		_turntable.rotation.y += (event as InputEventScreenDrag).relative.x * drag_sensitivity
+		accept_event()
+
+
+func _input(event: InputEvent) -> void:
+	if _dragging and event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+			_dragging = false
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 
 func set_loadout(loadout: Dictionary) -> void:
 	_current_loadout = loadout.duplicate(true)
-	if _tank == null:
+	if not is_instance_valid(_tank):
 		return
 	var chassis := ArsenalCatalog.get_chassis(String(loadout.get(ArsenalCatalog.SLOT_CHASSIS, ArsenalCatalog.DEFAULT_CHASSIS_ID)))
 	var weapon := ArsenalCatalog.get_weapon(String(loadout.get(ArsenalCatalog.SLOT_WEAPON, ArsenalCatalog.DEFAULT_WEAPON_ID)))

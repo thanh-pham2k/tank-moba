@@ -170,6 +170,8 @@ func _detonate_splash(center: Vector3, direct_collider: Object) -> void:
 		var tank := node as BaseTank
 		if tank == null or not is_instance_valid(tank) or not tank.is_alive():
 			continue
+		if tank.get_world_3d() != get_world_3d():
+			continue
 		if tank.stats != null and tank.stats.team == team:
 			continue
 		var tid := tank.get_instance_id()
@@ -209,6 +211,8 @@ func _trigger_chain_lightning(first_target: BaseTank, origin: Vector3) -> void:
 		for node in candidates:
 			var candidate := node as BaseTank
 			if candidate == null or not is_instance_valid(candidate) or not candidate.is_alive():
+				continue
+			if candidate.get_world_3d() != get_world_3d():
 				continue
 			if visited.has(candidate.get_instance_id()):
 				continue

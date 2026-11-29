@@ -166,6 +166,8 @@ func collect_energy(energy: EnergyType) -> void:
 
 
 func take_damage(amount: float, source_team: int = -1) -> HitResult:
+	if get_meta("preview_only", false):
+		return HitResult.IGNORED
 	if not is_alive() or amount <= 0.0 or source_team == stats.team:
 		return HitResult.IGNORED
 	if progression_component != null and progression_component.has_shield():

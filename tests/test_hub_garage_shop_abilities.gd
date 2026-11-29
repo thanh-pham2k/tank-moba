@@ -277,6 +277,25 @@ func _test_hub_navigation_and_match_flow() -> void:
 	_assert(main.state == Main.MatchState.READY and main.hud.ready_panel.visible and pm.credits == 350,
 		"Return to HUB mid-match pauses game and grants no Credits")
 
+	# Preview tank must stay isolated from combat groups/damage and remain alive on HUB return
+	var preview_tank := main.hud.hub_preview._tank
+	_assert(is_instance_valid(preview_tank) and not preview_tank.is_in_group("player")
+		and preview_tank.take_damage(9999.0, 1) == BaseTank.HitResult.IGNORED
+		and preview_tank.is_alive(),
+		"HUB preview tank is isolated from player group and ignores damage")
+
+	var preview_rig := main.hud.hub_preview
+	var yaw_before := preview_rig._turntable.rotation.y
+	await process_frame
+	await process_frame
+	_assert(is_equal_approx(preview_rig._turntable.rotation.y, yaw_before),
+		"HUB preview tank does not auto-rotate")
+	var drag := InputEventScreenDrag.new()
+	drag.relative = Vector2(50.0, 0.0)
+	preview_rig._gui_input(drag)
+	_assert(preview_rig._turntable.rotation.y > yaw_before,
+		"HUB preview tank rotates on user drag input")
+
 	# Start match -> Victory -> Restart does not double-award
 	main.begin_match()
 	for enemy in main.arena.enemy_tanks.duplicate():
