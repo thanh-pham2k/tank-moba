@@ -337,9 +337,101 @@ P8_NON_TILED_SURFACES = {
     "tex_p8_desert_outpost_mine_face",
     "tex_p8_abandoned_city_street_marking_white",
     "tex_p8_iron_fortress_turret_mount",
+    "tex_p8_frozen_industrial_trim_frozen_rock_edge_trim",
+    "tex_p8_frozen_industrial_trim_industrial_machine_trim",
+    "tex_p8_frozen_industrial_trim_industrial_roller_metal",
 }
 
+P8_MODULE_REF_PACKS = (
+    (("p8_frozen_valley_module_refs_3x3", "001-create-exactly-one-original-png-named-p8-frozen-valley-modul"), "p8_modules/01_frozen_valley", (
+        "ref_p8_frozen_valley_ice_bank_straight", "ref_p8_frozen_valley_ice_bank_corner", "ref_p8_frozen_valley_ice_bank_end",
+        "ref_p8_frozen_valley_lake_ice_outcrop", "ref_p8_frozen_valley_snowy_pine_low", "ref_p8_frozen_valley_snowy_pine_tall",
+        "ref_p8_frozen_valley_snow_station", "ref_p8_frozen_valley_snow_steps_and_landing", "ref_p8_frozen_valley_lake_rail_end",
+    )),
+    (("p8_industrial_zone_module_refs_3x3", "002-create-exactly-one-original-png-named-p8-industrial-zone-mod"), "p8_modules/02_industrial_zone", (
+        "ref_p8_industrial_zone_machine_low", "ref_p8_industrial_zone_machine_tall", "ref_p8_industrial_zone_joined_pipe_elbow",
+        "ref_p8_industrial_zone_tank_and_support", "ref_p8_industrial_zone_steel_frame_corner", "ref_p8_industrial_zone_conveyor_straight",
+        "ref_p8_industrial_zone_conveyor_terminal", "ref_p8_industrial_zone_conveyor_support", "ref_p8_industrial_zone_machine_damaged",
+    )),
+    (("p8_green_frontier_module_refs_3x3", "003-create-exactly-one-original-png-named-p8-green-frontier-modu"), "p8_modules/03_green_frontier", (
+        "ref_p8_green_frontier_pine_low", "ref_p8_green_frontier_pine_tall", "ref_p8_green_frontier_round_bush_cover",
+        "ref_p8_green_frontier_low_rubble_grass", "ref_p8_green_frontier_moss_rock_low", "ref_p8_green_frontier_moss_rock_tall",
+        "ref_p8_green_frontier_lookout_hut", "ref_p8_green_frontier_rock_platform_steps", "ref_p8_green_frontier_moss_wall_corner",
+    )),
+    (("p8_desert_outpost_module_refs_3x3", "004-create-exactly-one-original-png-named-p8-desert-outpost-modu"), "p8_modules/04_desert_outpost", (
+        "ref_p8_desert_outpost_sandstone_terrace", "ref_p8_desert_outpost_cracked_sandstone_end", "ref_p8_desert_outpost_sand_drift_rubble",
+        "ref_p8_desert_outpost_watchtower", "ref_p8_desert_outpost_supply_canopy", "ref_p8_desert_outpost_outpost_steps",
+        "ref_p8_desert_outpost_low_barrier_corner", "ref_p8_desert_outpost_game_mine_lid", "ref_p8_desert_outpost_supply_crates_and_scrub",
+    )),
+    (("p8_volcanic_wasteland_module_refs_3x3", "005-create-exactly-one-original-png-named-p8-volcanic-wasteland-"), "p8_modules/05_volcanic_wasteland", (
+        "ref_p8_volcanic_wasteland_basalt_bank_straight", "ref_p8_volcanic_wasteland_basalt_bank_corner", "ref_p8_volcanic_wasteland_basalt_bank_broken_end",
+        "ref_p8_volcanic_wasteland_slag_cover_cluster", "ref_p8_volcanic_wasteland_hot_mineral_cluster", "ref_p8_volcanic_wasteland_bridge_steel_span",
+        "ref_p8_volcanic_wasteland_bridge_steel_abutment", "ref_p8_volcanic_wasteland_bridge_guard_end", "ref_p8_volcanic_wasteland_basalt_arena_dais",
+    )),
+    (("p8_abandoned_city_module_refs_3x3", "006-create-exactly-one-original-png-named-p8-abandoned-city-modu"), "p8_modules/06_abandoned_city", (
+        "ref_p8_abandoned_city_facade_low_ruin", "ref_p8_abandoned_city_facade_tall_window", "ref_p8_abandoned_city_facade_corner_l",
+        "ref_p8_abandoned_city_breach_wall_intact", "ref_p8_abandoned_city_breach_wall_broken", "ref_p8_abandoned_city_curb_straight_corner",
+        "ref_p8_abandoned_city_roundabout_planter", "ref_p8_abandoned_city_abandoned_vehicle", "ref_p8_abandoned_city_roadwork_barrier",
+    )),
+    (("p8_toxic_swamp_module_refs_3x3", "007-create-exactly-one-original-png-named-p8-toxic-swamp-module-"), "p8_modules/07_toxic_swamp", (
+        "ref_p8_toxic_swamp_mud_bank_straight", "ref_p8_toxic_swamp_mud_bank_corner", "ref_p8_toxic_swamp_roots_and_stump",
+        "ref_p8_toxic_swamp_reeds_and_moss_stone", "ref_p8_toxic_swamp_boardwalk_straight", "ref_p8_toxic_swamp_boardwalk_curve",
+        "ref_p8_toxic_swamp_boardwalk_approach", "ref_p8_toxic_swamp_raised_swamp_hut", "ref_p8_toxic_swamp_retaining_wall_supply",
+    )),
+    (("p8_iron_fortress_module_refs_3x3", "008-create-exactly-one-original-png-named-p8-iron-fortress-modul"), "p8_modules/08_iron_fortress", (
+        "ref_p8_iron_fortress_rampart_straight", "ref_p8_iron_fortress_rampart_corner_tower", "ref_p8_iron_fortress_gate_pier",
+        "ref_p8_iron_fortress_gate_panel_closed", "ref_p8_iron_fortress_gate_panel_breached", "ref_p8_iron_fortress_turret_base_and_ring",
+        "ref_p8_iron_fortress_yard_dais", "ref_p8_iron_fortress_fortress_supply_box", "ref_p8_iron_fortress_fortress_channel_end",
+    )),
+    (("p8_combat_readability_reference_3x3", "012-create-exactly-one-original-png-named-p8-combat-readability-"), "p8_combat_readability", (
+        "ref_p8_combat_readability_reference_player_hull_tracks", "ref_p8_combat_readability_reference_player_turret_barrel", "ref_p8_combat_readability_reference_enemy_hull_turret",
+        "ref_p8_combat_readability_reference_energy_dark_base", "ref_p8_combat_readability_reference_energy_ice_contrast", "ref_p8_combat_readability_reference_energy_factory_contrast",
+        "ref_p8_combat_readability_reference_cover_solid", "ref_p8_combat_readability_reference_cover_breakable", "ref_p8_combat_readability_reference_concealment_bush_low",
+    )),
+)
+
+P8_TRANSITION_MASK_PREFIXES = ("p8_terrain_transition_masks_3x3", "009-create-exactly-one-original-png-named-p8-terrain-transition-")
+P8_TRANSITION_MASK_NAMES = (
+    "mask_p8_terrain_transition_masks_grass_dirt",
+    "mask_p8_terrain_transition_masks_snow_ice",
+    "mask_p8_terrain_transition_masks_sand_rock",
+    "mask_p8_terrain_transition_masks_mud_water",
+    "mask_p8_terrain_transition_masks_basalt_lava",
+    "mask_p8_terrain_transition_masks_asphalt_sidewalk",
+    "mask_p8_terrain_transition_masks_edge_outer_corner",
+    "mask_p8_terrain_transition_masks_edge_inner_corner",
+    "mask_p8_terrain_transition_masks_shore_small_island",
+)
+
+P8_DECAL_PREFIXES = ("p8_gameplay_decals_3x3", "010-create-exactly-one-original-png-named-p8-gameplay-decals-3x3")
+P8_DECAL_NAMES = (
+    "decal_p8_gameplay_decals_drain_grate",
+    "decal_p8_gameplay_decals_concrete_cracks",
+    "decal_p8_gameplay_decals_road_wear",
+    "decal_p8_gameplay_decals_moss_at_wall_foot",
+    "decal_p8_gameplay_decals_fasteners_strip",
+    "decal_p8_gameplay_decals_warning_stripes",
+    "decal_p8_gameplay_decals_breach_corners",
+    "decal_p8_gameplay_decals_hazard_border",
+    "decal_p8_gameplay_decals_safe_crossing",
+)
+
+P8_TRIM_PREFIXES = ("p8_frozen_industrial_trim_3x3", "011-create-exactly-one-original-png-named-p8-frozen-industrial-t")
+P8_TRIM_NAMES = (
+    "tex_p8_frozen_industrial_trim_frozen_powder_snow",
+    "tex_p8_frozen_industrial_trim_frozen_compacted_lane",
+    "tex_p8_frozen_industrial_trim_frozen_ice_surface",
+    "tex_p8_frozen_industrial_trim_frozen_rock_edge_trim",
+    "tex_p8_frozen_industrial_trim_industrial_concrete",
+    "tex_p8_frozen_industrial_trim_industrial_service_lane",
+    "tex_p8_frozen_industrial_trim_industrial_machine_trim",
+    "tex_p8_frozen_industrial_trim_industrial_roller_metal",
+    "tex_p8_frozen_industrial_trim_industrial_beam_joints",
+)
+
 PROMPT_SOURCES = {
+    "p8_environment_detail_3x3.md": tuple(aliases for aliases, _, _ in P8_MODULE_REF_PACKS)
+    + (P8_TRANSITION_MASK_PREFIXES, P8_DECAL_PREFIXES, P8_TRIM_PREFIXES),
     "p8_terrain_surfaces_3x3.md": tuple(aliases for aliases, _ in P8_SURFACE_PACKS),
     "p8_roguelite_map_overviews.md": tuple(aliases for aliases, _ in MAP_OVERVIEW_PACKS),
     "p6_18_20_tank_visual_refinement_3x3.md": tuple(aliases for aliases, _, _ in TANK_STUDY_PACKS)
@@ -654,6 +746,67 @@ def adapt_map_overview(src_path: str, fname: str) -> bool:
     return False
 
 
+def _square_split_3x3(source: Image.Image, mode: str) -> list[Image.Image]:
+    width, height = source.size
+    side = min(width, height)
+    if width != height:
+        left = (width - side) // 2
+        top = (height - side) // 2
+        source = source.crop((left, top, left + side, top + side))
+    if side % 3 != 0:
+        target_side = ((side + 2) // 3) * 3
+        source = source.resize((target_side, target_side), Image.Resampling.LANCZOS)
+    return split_3x3(source.convert(mode))
+
+
+def is_p8_detail_atlas(fname: str) -> bool:
+    for aliases, _, _ in P8_MODULE_REF_PACKS:
+        if fname.startswith(aliases):
+            return True
+    return fname.startswith(P8_TRANSITION_MASK_PREFIXES + P8_DECAL_PREFIXES + P8_TRIM_PREFIXES)
+
+
+def adapt_p8_detail_atlas(src_path: str, fname: str) -> bool:
+    for aliases, rel_dir, names in P8_MODULE_REF_PACKS:
+        if not fname.startswith(aliases):
+            continue
+        out_dir = os.path.join(REFS_DIR, rel_dir)
+        os.makedirs(out_dir, exist_ok=True)
+        with Image.open(src_path) as source:
+            for cell, out_name in zip(_square_split_3x3(source, "RGB"), names):
+                cell.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(out_dir, f"{out_name}.png"), "PNG")
+        return True
+
+    if fname.startswith(P8_TRANSITION_MASK_PREFIXES):
+        with Image.open(src_path) as source:
+            for cell, out_name in zip(_square_split_3x3(source, "L"), P8_TRANSITION_MASK_NAMES):
+                cropped = cell.crop((2, 2, cell.width - 2, cell.height - 2))
+                cropped.resize((256, 256), Image.Resampling.LANCZOS).save(os.path.join(TEX_DIR, f"{out_name}.png"), "PNG")
+        return True
+
+    if fname.startswith(P8_DECAL_PREFIXES):
+        with Image.open(src_path) as source:
+            for cell, out_name in zip(_square_split_3x3(source, "RGBA"), P8_DECAL_NAMES):
+                if cell.getchannel("A").getextrema()[0] == 255:
+                    cell = remove_white_bg_floodfill(cell, threshold=236)
+                final = center_in_square(cell, size=256, pad_ratio=0.08)
+                final.save(os.path.join(TEX_DIR, f"{out_name}.png"), "PNG")
+        return True
+
+    if fname.startswith(P8_TRIM_PREFIXES):
+        with Image.open(src_path) as source:
+            for cell, out_name in zip(_square_split_3x3(source, "RGB"), P8_TRIM_NAMES):
+                trim = max(2, round(cell.width * 0.03))
+                cropped = cell.crop((trim, trim, cell.width - trim, cell.height - trim))
+                tile = cropped.resize((256, 256), Image.Resampling.LANCZOS)
+                if out_name not in P8_NON_TILED_SURFACES:
+                    tile = blend_tile_edges(tile, band=10)
+                tile.save(os.path.join(TEX_DIR, f"{out_name}.png"), "PNG")
+        return True
+
+    return False
+
+
 def adapt_p8_surface_atlas(src_path: str, fname: str) -> bool:
     for aliases, names in P8_SURFACE_PACKS:
         if not fname.startswith(aliases):
@@ -826,14 +979,30 @@ def main() -> None:
     os.makedirs(TEX_DIR, exist_ok=True)
     os.makedirs(VFX_DIR, exist_ok=True)
 
-    for src_path in sorted(glob.glob(os.path.join(INBOX_DIR, "*.png"))):
+    inbox_paths = sorted(
+        glob.glob(os.path.join(INBOX_DIR, "*.png")),
+        key=lambda p: (os.path.basename(p).endswith(" (1).png"), os.path.basename(p)),
+    )
+    for src_path in inbox_paths:
         fname = os.path.basename(src_path)
 
-        if adapt_map_overview(src_path, fname):
+        if fname.endswith(" (1).png") and is_p8_detail_atlas(fname):
+            destination = os.path.join(ARCHIVE_DIR, "p8_atlases")
+            os.makedirs(destination, exist_ok=True)
+            archive_file(src_path, destination)
+            print(f"[P8] Archived duplicate variant {fname}")
+
+        elif adapt_map_overview(src_path, fname):
             destination = os.path.join(REFS_DIR, "map_concepts")
             os.makedirs(destination, exist_ok=True)
             archive_file(src_path, destination)
             print(f"[P8] Adapted {fname}; original retained in docs/references/map_concepts/")
+
+        elif adapt_p8_detail_atlas(src_path, fname):
+            destination = os.path.join(ARCHIVE_DIR, "p8_atlases")
+            os.makedirs(destination, exist_ok=True)
+            archive_file(src_path, destination)
+            print(f"[P8] Adapted detail pack and archived {fname}")
 
         elif adapt_p8_surface_atlas(src_path, fname):
             destination = os.path.join(ARCHIVE_DIR, "p8_atlases")

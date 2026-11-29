@@ -67,11 +67,16 @@ var _toast_timer: float = 0.0
 var _hub_credits_badge: PanelContainer
 var _hub_credits_label: Label
 var _hub_loadout_label: Label
+var _mission_dot: Panel
 var _language_option: OptionButton
 var _result_reward_label: Label
 var _ability_bar: PanelContainer
 var _ability_slots: Array[Dictionary] = []
 var _loadout_chip_label: Label
+var _pause_hud_btn: Button
+var _modal_dimmer: ColorRect
+var _result_banner_panel: PanelContainer
+var _result_reward_pill: PanelContainer
 var _shop_return_target: String = "hub"
 
 
@@ -84,8 +89,8 @@ func _ready() -> void:
 
 	_build_hub_chrome()
 	_build_ability_hud()
+	_style_combat_hud()
 	_build_overlays()
-	_enhance_pause_and_result()
 
 	restart_button.pressed.connect(func(): restart_requested.emit())
 	pause_restart_button.pressed.connect(func(): restart_requested.emit())
@@ -101,6 +106,7 @@ func _ready() -> void:
 	$PausePanel/VBox/ChooseArena.pressed.connect(func(): map_menu_requested.emit())
 	$ResultPanel/VBox/ChooseArena.pressed.connect(func(): map_menu_requested.emit())
 	concept_gallery.selected.connect(func(index: int): map_selected.emit(index))
+	_enhance_pause_and_result()
 
 
 func bind_profile(profile: ProfileManager) -> void:
@@ -286,6 +292,23 @@ func _build_hub_chrome() -> void:
 	vbox.add_child(missions_button)
 	vbox.move_child(missions_button, shop_button.get_index() + 1)
 
+	_mission_dot = Panel.new()
+	_mission_dot.anchor_left = 1.0
+	_mission_dot.anchor_top = 0.5
+	_mission_dot.anchor_right = 1.0
+	_mission_dot.anchor_bottom = 0.5
+	_mission_dot.offset_left = -18.0
+	_mission_dot.offset_top = -5.0
+	_mission_dot.offset_right = -8.0
+	_mission_dot.offset_bottom = 5.0
+	_mission_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dot_sb := StyleBoxFlat.new()
+	dot_sb.bg_color = Color("#ff4242")
+	dot_sb.set_corner_radius_all(99)
+	_mission_dot.add_theme_stylebox_override("panel", dot_sb)
+	_mission_dot.visible = false
+	missions_button.add_child(_mission_dot)
+
 	settings_button = Button.new()
 	settings_button.name = "Settings"
 	settings_button.text = "Cài đặt"
@@ -426,13 +449,74 @@ func _build_ability_hud() -> void:
 	vbox.add_child(_loadout_chip_label)
 
 
+func _style_combat_hud() -> void:
+	var hud_panel_sb := StyleBoxFlat.new()
+	hud_panel_sb.bg_color = Color(0.045, 0.082, 0.145, 0.88)
+	hud_panel_sb.border_color = Color("#395073")
+	hud_panel_sb.set_border_width_all(1)
+	hud_panel_sb.set_corner_radius_all(10)
+	hud_panel_sb.content_margin_left = 12.0
+	hud_panel_sb.content_margin_right = 12.0
+	hud_panel_sb.content_margin_top = 8.0
+	hud_panel_sb.content_margin_bottom = 8.0
+	status_panel.add_theme_stylebox_override("panel", hud_panel_sb)
+	_ability_bar.add_theme_stylebox_override("panel", hud_panel_sb)
+
+	var toast_sb := hud_panel_sb.duplicate() as StyleBoxFlat
+	toast_sb.border_color = Color("#38a8e8")
+	toast_panel.add_theme_stylebox_override("panel", toast_sb)
+	intro_panel.add_theme_stylebox_override("panel", hud_panel_sb)
+
+	var bar_track := StyleBoxFlat.new()
+	bar_track.bg_color = UIThemeHelper.COL_TRACK
+	bar_track.border_color = Color("#28374f")
+	bar_track.set_border_width_all(1)
+	bar_track.set_corner_radius_all(5)
+
+	var hp_fill := StyleBoxFlat.new()
+	hp_fill.bg_color = Color("#45d952")
+	hp_fill.set_corner_radius_all(5)
+	hp_bar.add_theme_stylebox_override("background", bar_track)
+	hp_bar.add_theme_stylebox_override("fill", hp_fill)
+
+	var shield_fill := StyleBoxFlat.new()
+	shield_fill.bg_color = Color("#38c8ff")
+	shield_fill.set_corner_radius_all(5)
+	shield_bar.add_theme_stylebox_override("background", bar_track)
+	shield_bar.add_theme_stylebox_override("fill", shield_fill)
+
+	# Top-right Pause/Settings icon button during combat
+	_pause_hud_btn = UIThemeHelper.make_icon_back_button(ICON_SETTINGS)
+	_pause_hud_btn.name = "PauseHudButton"
+	_pause_hud_btn.anchor_left = 1.0
+	_pause_hud_btn.anchor_top = 0.0
+	_pause_hud_btn.anchor_right = 1.0
+	_pause_hud_btn.anchor_bottom = 0.0
+	_pause_hud_btn.offset_left = -58.0
+	_pause_hud_btn.offset_top = 14.0
+	_pause_hud_btn.offset_right = -16.0
+	_pause_hud_btn.offset_bottom = 56.0
+	_pause_hud_btn.visible = false
+	_pause_hud_btn.pressed.connect(func(): resume_requested.emit())
+	add_child(_pause_hud_btn)
+
+
 func _build_overlays() -> void:
+	concept_gallery.anchor_left = 0.0
+	concept_gallery.anchor_top = 0.0
+	concept_gallery.anchor_right = 1.0
+	concept_gallery.anchor_bottom = 1.0
+	concept_gallery.offset_left = 0.0
+	concept_gallery.offset_top = 0.0
+	concept_gallery.offset_right = 0.0
+	concept_gallery.offset_bottom = 0.0
+
 	garage_overlay = GarageOverlay.new()
 	garage_overlay.name = "GarageOverlay"
-	garage_overlay.anchor_left = 0.05
-	garage_overlay.anchor_top = 0.05
-	garage_overlay.anchor_right = 0.95
-	garage_overlay.anchor_bottom = 0.95
+	garage_overlay.anchor_left = 0.0
+	garage_overlay.anchor_top = 0.0
+	garage_overlay.anchor_right = 1.0
+	garage_overlay.anchor_bottom = 1.0
 	garage_overlay.visible = false
 	add_child(garage_overlay)
 	garage_overlay.closed.connect(func():
@@ -446,10 +530,10 @@ func _build_overlays() -> void:
 
 	shop_overlay = ShopOverlay.new()
 	shop_overlay.name = "ShopOverlay"
-	shop_overlay.anchor_left = 0.05
-	shop_overlay.anchor_top = 0.05
-	shop_overlay.anchor_right = 0.95
-	shop_overlay.anchor_bottom = 0.95
+	shop_overlay.anchor_left = 0.0
+	shop_overlay.anchor_top = 0.0
+	shop_overlay.anchor_right = 1.0
+	shop_overlay.anchor_bottom = 1.0
 	shop_overlay.visible = false
 	add_child(shop_overlay)
 	shop_overlay.closed.connect(func():
@@ -466,10 +550,10 @@ func _build_overlays() -> void:
 
 	missions_overlay = MissionsOverlay.new()
 	missions_overlay.name = "MissionsOverlay"
-	missions_overlay.anchor_left = 0.14
-	missions_overlay.anchor_top = 0.10
-	missions_overlay.anchor_right = 0.86
-	missions_overlay.anchor_bottom = 0.90
+	missions_overlay.anchor_left = 0.0
+	missions_overlay.anchor_top = 0.0
+	missions_overlay.anchor_right = 1.0
+	missions_overlay.anchor_bottom = 1.0
 	missions_overlay.visible = false
 	add_child(missions_overlay)
 	missions_overlay.closed.connect(func():
@@ -479,10 +563,10 @@ func _build_overlays() -> void:
 
 	settings_overlay = SettingsOverlay.new()
 	settings_overlay.name = "SettingsOverlay"
-	settings_overlay.anchor_left = 0.12
-	settings_overlay.anchor_top = 0.10
-	settings_overlay.anchor_right = 0.88
-	settings_overlay.anchor_bottom = 0.90
+	settings_overlay.anchor_left = 0.0
+	settings_overlay.anchor_top = 0.0
+	settings_overlay.anchor_right = 1.0
+	settings_overlay.anchor_bottom = 1.0
 	settings_overlay.visible = false
 	add_child(settings_overlay)
 	settings_overlay.closed.connect(func():
@@ -492,41 +576,159 @@ func _build_overlays() -> void:
 
 
 func _enhance_pause_and_result() -> void:
-	pause_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_window_panel_style(18.0))
-	result_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_window_panel_style(18.0))
-	UIThemeHelper.style_pill_button(resume_button, true, 18)
-	UIThemeHelper.style_pill_button(pause_restart_button, false, 18)
-	UIThemeHelper.style_pill_button($PausePanel/VBox/ChooseArena as Button, false, 18)
-	UIThemeHelper.style_pill_button(restart_button, true, 18)
-	UIThemeHelper.style_pill_button($ResultPanel/VBox/ChooseArena as Button, false, 18)
+	_modal_dimmer = ColorRect.new()
+	_modal_dimmer.name = "ModalDimmer"
+	_modal_dimmer.color = Color(0.02, 0.04, 0.08, 0.65)
+	_modal_dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_modal_dimmer.visible = false
+	add_child(_modal_dimmer)
+	move_child(_modal_dimmer, mini(pause_panel.get_index(), result_panel.get_index()))
+
+	# Pause Modal (Panel 2 style: crisp navy + golden border & pause emblem)
+	var modal_sb := StyleBoxFlat.new()
+	modal_sb.bg_color = Color(0.055, 0.092, 0.155, 0.96)
+	modal_sb.border_color = UIThemeHelper.COL_AMBER
+	modal_sb.set_border_width_all(2)
+	modal_sb.set_corner_radius_all(14)
+	modal_sb.set_content_margin_all(22)
+	modal_sb.shadow_color = Color(1.0, 0.72, 0.15, 0.25)
+	modal_sb.shadow_size = 14
+	pause_panel.add_theme_stylebox_override("panel", modal_sb)
+	pause_panel.offset_left = -165.0
+	pause_panel.offset_top = -155.0
+	pause_panel.offset_right = 165.0
+	pause_panel.offset_bottom = 155.0
 
 	var pause_vbox := pause_panel.get_node("VBox") as VBoxContainer
+	pause_vbox.add_theme_constant_override("separation", 10)
+	var pause_title := pause_vbox.get_node("PauseTitle") as Label
+	pause_title.text = "TẠM DỪNG"
+	pause_title.add_theme_font_size_override("font_size", 24)
+
+	var pause_badge := PanelContainer.new()
+	pause_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pb_sb := StyleBoxFlat.new()
+	pb_sb.bg_color = UIThemeHelper.COL_AMBER
+	pb_sb.set_corner_radius_all(99)
+	pb_sb.content_margin_left = 12.0
+	pb_sb.content_margin_right = 12.0
+	pb_sb.content_margin_top = 4.0
+	pb_sb.content_margin_bottom = 4.0
+	pause_badge.add_theme_stylebox_override("panel", pb_sb)
+	var pb_lbl := Label.new()
+	pb_lbl.text = "II"
+	pb_lbl.add_theme_font_size_override("font_size", 16)
+	pb_lbl.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_DARK)
+	pause_badge.add_child(pb_lbl)
+	pause_vbox.add_child(pause_badge)
+	pause_vbox.move_child(pause_badge, 0)
+
+	resume_button.text = "Tiếp tục"
+	resume_button.custom_minimum_size = Vector2(220, 40)
+	pause_restart_button.text = "Chơi lại"
+	pause_restart_button.custom_minimum_size = Vector2(220, 38)
+	var pause_map := $PausePanel/VBox/ChooseArena as Button
+	pause_map.text = "Bản đồ"
+	pause_map.custom_minimum_size = Vector2(220, 38)
+
+	UIThemeHelper.style_pill_button(resume_button, true, 18)
+	UIThemeHelper.style_pill_button(pause_restart_button, false, 18)
+	UIThemeHelper.style_pill_button(pause_map, false, 18)
+
 	var pause_hub := Button.new()
 	pause_hub.name = "ReturnToHub"
 	pause_hub.text = "Về HUB"
-	pause_hub.custom_minimum_size = Vector2(160, 34)
+	pause_hub.custom_minimum_size = Vector2(220, 38)
 	pause_hub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	UIThemeHelper.style_pill_button(pause_hub, false, 18)
 	pause_hub.pressed.connect(func(): hub_requested.emit())
 	pause_vbox.add_child(pause_hub)
 
+	# Result Modal (Panel 3 style: golden banner + reward pill + horizontal action row)
+	result_panel.add_theme_stylebox_override("panel", modal_sb.duplicate())
+	result_panel.offset_left = -240.0
+	result_panel.offset_top = -145.0
+	result_panel.offset_right = 240.0
+	result_panel.offset_bottom = 145.0
+
 	var result_vbox := result_panel.get_node("VBox") as VBoxContainer
+	result_vbox.add_theme_constant_override("separation", 12)
+
+	_result_banner_panel = PanelContainer.new()
+	var banner_sb := StyleBoxFlat.new()
+	banner_sb.bg_color = Color("#1e365c")
+	banner_sb.border_color = UIThemeHelper.COL_AMBER
+	banner_sb.set_border_width_all(2)
+	banner_sb.set_corner_radius_all(10)
+	banner_sb.content_margin_left = 18.0
+	banner_sb.content_margin_right = 18.0
+	banner_sb.content_margin_top = 8.0
+	banner_sb.content_margin_bottom = 8.0
+	_result_banner_panel.add_theme_stylebox_override("panel", banner_sb)
+	result_vbox.add_child(_result_banner_panel)
+	result_vbox.move_child(_result_banner_panel, 0)
+
+	result_vbox.remove_child(result_title)
+	_result_banner_panel.add_child(result_title)
+
+	_result_reward_pill = PanelContainer.new()
+	_result_reward_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var rp_sb := StyleBoxFlat.new()
+	rp_sb.bg_color = UIThemeHelper.COL_TRACK
+	rp_sb.border_color = UIThemeHelper.COL_AMBER
+	rp_sb.set_border_width_all(1)
+	rp_sb.set_corner_radius_all(99)
+	rp_sb.content_margin_left = 14.0
+	rp_sb.content_margin_right = 16.0
+	rp_sb.content_margin_top = 5.0
+	rp_sb.content_margin_bottom = 5.0
+	_result_reward_pill.add_theme_stylebox_override("panel", rp_sb)
+	result_vbox.add_child(_result_reward_pill)
+	result_vbox.move_child(_result_reward_pill, 2)
+
+	var reward_row := HBoxContainer.new()
+	reward_row.add_theme_constant_override("separation", 6)
+	_result_reward_pill.add_child(reward_row)
+
+	var r_coin := TextureRect.new()
+	r_coin.texture = ICON_CREDIT
+	r_coin.custom_minimum_size = Vector2(20, 20)
+	r_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	reward_row.add_child(r_coin)
+
 	_result_reward_label = Label.new()
 	_result_reward_label.name = "RewardLabel"
 	_result_reward_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_result_reward_label.add_theme_font_size_override("font_size", 16)
+	_result_reward_label.add_theme_font_size_override("font_size", 15)
 	_result_reward_label.modulate = UIThemeHelper.COL_AMBER_BRIGHT
-	result_vbox.add_child(_result_reward_label)
-	result_vbox.move_child(_result_reward_label, 2)
+	reward_row.add_child(_result_reward_label)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 10)
+	result_vbox.add_child(btn_row)
+
+	var res_map := $ResultPanel/VBox/ChooseArena as Button
+	result_vbox.remove_child(restart_button)
+	result_vbox.remove_child(res_map)
+
+	restart_button.text = "Chơi lại"
+	restart_button.custom_minimum_size = Vector2(128, 40)
+	res_map.text = "Bản đồ"
+	res_map.custom_minimum_size = Vector2(120, 40)
+	UIThemeHelper.style_pill_button(restart_button, true, 18)
+	UIThemeHelper.style_pill_button(res_map, false, 18)
+	btn_row.add_child(restart_button)
+	btn_row.add_child(res_map)
 
 	var result_hub := Button.new()
 	result_hub.name = "ReturnToHub"
 	result_hub.text = "Về HUB"
-	result_hub.custom_minimum_size = Vector2(160, 34)
-	result_hub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	result_hub.custom_minimum_size = Vector2(120, 40)
 	UIThemeHelper.style_pill_button(result_hub, false, 18)
 	result_hub.pressed.connect(func(): hub_requested.emit())
-	result_vbox.add_child(result_hub)
+	btn_row.add_child(result_hub)
 
 
 func _hide_all_hub_overlays() -> void:
@@ -578,6 +780,13 @@ func _refresh_hub_profile() -> void:
 		]
 	if hub_preview != null:
 		hub_preview.set_loadout(_profile.loadout)
+	if _mission_dot != null:
+		var has_claimable := false
+		for m in _profile.get_mission_list():
+			if not bool(m["claimed"]) and int(m["progress"]) >= int(m["target"]):
+				has_claimable = true
+				break
+		_mission_dot.visible = has_claimable
 	set_active_loadout_summary(_profile.loadout)
 
 
@@ -723,20 +932,24 @@ func update_enemies(remaining: int, total: int) -> void:
 
 func show_victory(reward: Dictionary = {}) -> void:
 	pause_panel.visible = false
-	result_title.text = "VICTORY!"
-	result_title.modulate = Color(0.3, 0.95, 0.45, 1.0)
-	result_subtitle.text = "All enemy tanks destroyed."
+	result_title.text = "CHIẾN THẮNG!"
+	result_title.modulate = UIThemeHelper.COL_AMBER_BRIGHT
+	result_subtitle.text = "Đã hạ toàn bộ xe tăng địch."
 	_update_result_reward(reward)
+	if _modal_dimmer != null:
+		_modal_dimmer.visible = true
 	result_panel.visible = true
 	_refresh_intro_hint()
 
 
 func show_defeat(reward: Dictionary = {}) -> void:
 	pause_panel.visible = false
-	result_title.text = "DEFEAT"
-	result_title.modulate = Color(0.95, 0.3, 0.3, 1.0)
-	result_subtitle.text = "Your tank was destroyed."
+	result_title.text = "THẤT BẠI"
+	result_title.modulate = Color(0.95, 0.35, 0.35, 1.0)
+	result_subtitle.text = "Xe tăng của bạn đã bị phá hủy."
 	_update_result_reward(reward)
+	if _modal_dimmer != null:
+		_modal_dimmer.visible = true
 	result_panel.visible = true
 	_refresh_intro_hint()
 
@@ -756,6 +969,8 @@ func set_paused(paused: bool) -> void:
 		pause_panel.visible = false
 		return
 	pause_panel.visible = paused
+	if _modal_dimmer != null:
+		_modal_dimmer.visible = paused
 	_refresh_intro_hint()
 
 
@@ -779,6 +994,10 @@ func set_ready(waiting: bool) -> void:
 		status_panel.visible = not waiting
 	if _ability_bar != null:
 		_ability_bar.visible = not waiting
+	if _pause_hud_btn != null:
+		_pause_hud_btn.visible = not waiting
+	if _modal_dimmer != null and waiting:
+		_modal_dimmer.visible = false
 	_refresh_hub_profile()
 	_refresh_intro_hint()
 	if waiting:
@@ -790,6 +1009,8 @@ func reset_overlays() -> void:
 	set_ready(false)
 	result_panel.visible = false
 	pause_panel.visible = false
+	if _modal_dimmer != null:
+		_modal_dimmer.visible = false
 	update_shield(false, 0.0)
 	toast_panel.visible = false
 	_toast_timer = 0.0

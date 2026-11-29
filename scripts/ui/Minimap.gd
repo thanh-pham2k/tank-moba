@@ -139,8 +139,9 @@ func _draw() -> void:
 		var br := _world_to_minimap(Vector3(view.end.x, 0.0, view.end.y))
 		draw_rect(Rect2(tl, br - tl), Color(1.0, 1.0, 1.0, 0.65), false, 1.0)
 
-	# Crisp border
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.75, 0.85, 0.95, 0.85), false, 2.0)
+	# Crisp steel-navy double border
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#101c2e"), false, 3.0)
+	draw_rect(Rect2(Vector2(1.5, 1.5), size - Vector2(3.0, 3.0)), Color("#47658f"), false, 1.5)
 
 
 func _within_range(pos: Vector3, radius: float) -> bool:

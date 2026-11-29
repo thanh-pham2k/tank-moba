@@ -70,14 +70,76 @@ static func make_header_bar_style() -> StyleBoxFlat:
 	return sb
 
 
+static func make_screen_backdrop_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.032, 0.055, 0.102, 0.80)
+	sb.content_margin_left = 28.0
+	sb.content_margin_right = 28.0
+	sb.content_margin_top = 20.0
+	sb.content_margin_bottom = 22.0
+	return sb
+
+
 static func make_card_style(selected: bool = false, locked: bool = false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = COL_BG_CARD_LOCKED if locked else (Color("#1b2a42") if selected else COL_BG_CARD)
-	sb.border_color = COL_AMBER_BRIGHT if selected else (Color("#27344a") if locked else COL_BORDER_STEEL)
+	sb.bg_color = Color(0.055, 0.088, 0.145, 0.90) if locked else (Color(0.095, 0.155, 0.250, 0.95) if selected else Color(0.068, 0.112, 0.185, 0.92))
+	sb.border_color = COL_AMBER_BRIGHT if selected else (Color("#23324a") if locked else Color("#2e4466"))
 	sb.set_border_width_all(2 if selected else 1)
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(10)
+	sb.set_corner_radius_all(12)
+	sb.set_content_margin_all(12)
+	if selected:
+		sb.shadow_color = Color(1.0, 0.72, 0.15, 0.25)
+		sb.shadow_size = 8
 	return sb
+
+
+static func make_icon_back_button(icon_tex: Texture2D) -> Button:
+	var btn := Button.new()
+	btn.icon = icon_tex
+	btn.custom_minimum_size = Vector2(42, 42)
+	btn.expand_icon = true
+	btn.add_theme_constant_override("icon_max_width", 22)
+	for state_name: String in ["normal", "hover", "focus", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#243652") if state_name in ["hover", "focus"] else Color("#152236")
+		sb.border_color = COL_BORDER_BRIGHT if state_name in ["hover", "focus"] else COL_BORDER_STEEL
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(99)
+		sb.set_content_margin_all(8)
+		btn.add_theme_stylebox_override(state_name, sb)
+	return btn
+
+
+static func style_amber_slider(slider: HSlider) -> void:
+	if slider == null:
+		return
+	var track := StyleBoxFlat.new()
+	track.bg_color = COL_TRACK
+	track.border_color = Color("#28374f")
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(6)
+	track.content_margin_top = 4.0
+	track.content_margin_bottom = 4.0
+	slider.add_theme_stylebox_override("slider", track)
+
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = COL_AMBER
+	fill.set_corner_radius_all(6)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+
+	var fill_hl := StyleBoxFlat.new()
+	fill_hl.bg_color = COL_AMBER_BRIGHT
+	fill_hl.set_corner_radius_all(6)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill_hl)
+
+
+static func style_amber_toggle(toggle: CheckButton) -> void:
+	if toggle == null:
+		return
+	toggle.modulate = COL_AMBER_BRIGHT if toggle.button_pressed else Color.WHITE
+	toggle.toggled.connect(func(on: bool):
+		toggle.modulate = COL_AMBER_BRIGHT if on else Color.WHITE
+	)
 
 
 static func make_pill_button_style(primary: bool, state: String = "normal") -> StyleBoxFlat:

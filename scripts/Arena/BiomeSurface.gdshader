@@ -38,9 +38,9 @@ void fragment() {
 			float frost = smoothstep(0.45, 0.90, sin(p.x * 0.8 + p.y * 0.9) * cos(p.x * 0.6 - p.y * 0.7));
 			color = mix(color, vec3(0.75, 0.91, 0.99), 0.12 * frost);
 		} else if (biome == 4 && !crossing_deck) {
-			EMISSION = color * 0.25;
+			EMISSION = color * 0.55;
 		} else if (biome == 6 && !crossing_deck) {
-			EMISSION = color * 0.02;
+			EMISSION = color * 0.28;
 		}
 	} else if (crossing_deck) {
 		if (biome == 4) {
@@ -85,10 +85,10 @@ void fragment() {
 	ALBEDO = color;
 	if (use_surface_tex) {
 		float lum = dot(color, vec3(0.299, 0.587, 0.114));
-		float bump = (biome == 2 || biome == 4 || biome == 6) && !crossing_deck ? 0.08 : 0.18;
+		float bump = (biome == 2 || biome == 4 || biome == 6) && !crossing_deck ? 0.12 : 0.24;
 		NORMAL = normalize(NORMAL + vec3(-dFdx(lum), 0.0, -dFdy(lum)) * bump);
 		if (biome == 2 && snow_surface < 0 && !crossing_deck) {
-			ROUGHNESS = 0.38;
+			ROUGHNESS = 0.22;
 		} else {
 			ROUGHNESS = clamp(0.88 - lum * 0.14, 0.55, 0.95);
 		}

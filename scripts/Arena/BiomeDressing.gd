@@ -5,8 +5,8 @@ const BIOME_SURFACE := preload("res://scripts/Arena/BiomeSurface.gdshader")
 const RIM_TEXTURES := [
 	preload("res://assets/textures/tex_p8_green_frontier_mossy_boundary_stone.png"),
 	preload("res://assets/textures/tex_p8_desert_outpost_sandstone_strata.png"),
-	preload("res://assets/textures/tex_p8_frozen_valley_frosted_border.png"),
-	preload("res://assets/textures/tex_p8_industrial_zone_machine_shell.png"),
+	preload("res://assets/textures/tex_p8_frozen_industrial_trim_frozen_rock_edge_trim.png"),
+	preload("res://assets/textures/tex_p8_frozen_industrial_trim_industrial_beam_joints.png"),
 	preload("res://assets/textures/tex_p8_volcanic_wasteland_basalt_side.png"),
 	preload("res://assets/textures/tex_p8_abandoned_city_facade_cut_concrete.png"),
 	preload("res://assets/textures/tex_p8_toxic_swamp_swamp_stone.png"),
@@ -28,7 +28,7 @@ const TEX_BRIDGE_PLATE := preload("res://assets/textures/tex_p8_volcanic_wastela
 const TEX_BRIDGE_TRIM := preload("res://assets/textures/tex_p8_volcanic_wasteland_bridge_trim.png")
 const TEX_BOARDWALK_TOP := preload("res://assets/textures/tex_p8_toxic_swamp_boardwalk_top.png")
 const TEX_BOARDWALK_EDGE := preload("res://assets/textures/tex_p8_toxic_swamp_boardwalk_edge.png")
-const TEX_MACHINE_SHELL := preload("res://assets/textures/tex_p8_industrial_zone_machine_shell.png")
+const TEX_MACHINE_SHELL := preload("res://assets/textures/tex_p8_frozen_industrial_trim_industrial_machine_trim.png")
 const TEX_MACHINE_TOP := preload("res://assets/textures/tex_p8_industrial_zone_loading_paving.png")
 const TEX_MACHINE_VENT := preload("res://assets/textures/tex_p8_industrial_zone_machine_vent.png")
 const TEX_SAFETY_PLATE := preload("res://assets/textures/tex_p8_industrial_zone_safety_plate.png")

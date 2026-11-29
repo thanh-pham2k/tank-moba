@@ -27,6 +27,7 @@ var _items_grid: GridContainer
 var _preview_rig: TankPreviewRig
 var _slot_labels: Dictionary = {}
 var _stat_rows: Dictionary = {}
+var _detail_icon: TextureRect
 var _detail_title: Label
 var _detail_role: Label
 var _detail_desc: Label
@@ -45,7 +46,7 @@ var _back_btn: Button
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_stylebox_override("panel", UIThemeHelper.make_window_panel_style(16.0))
+	add_theme_stylebox_override("panel", UIThemeHelper.make_screen_backdrop_style())
 	_build_ui()
 
 
@@ -82,25 +83,18 @@ func _build_ui() -> void:
 	root_vbox.add_theme_constant_override("separation", 12)
 	add_child(root_vbox)
 
-	# Chamfered Header Bar
-	var header_panel := PanelContainer.new()
-	header_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_header_bar_style())
-	root_vbox.add_child(header_panel)
-
+	# Top Header Bar
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	header_panel.add_child(header)
+	header.add_theme_constant_override("separation", 12)
+	root_vbox.add_child(header)
 
-	var icon := TextureRect.new()
-	icon.texture = ICON_GARAGE
-	icon.custom_minimum_size = Vector2(28, 28)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	header.add_child(icon)
+	_back_btn = UIThemeHelper.make_icon_back_button(ICON_BACK)
+	_back_btn.pressed.connect(func(): closed.emit())
+	header.add_child(_back_btn)
 
 	var title := Label.new()
 	title.text = "Nhà xe"
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_LIGHT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -114,13 +108,6 @@ func _build_ui() -> void:
 			_status_label.text = "Đã khôi phục trang bị mặc định."
 	)
 	header.add_child(_reset_btn)
-
-	_back_btn = Button.new()
-	_back_btn.text = "Quay lại"
-	_back_btn.icon = ICON_BACK
-	UIThemeHelper.style_pill_button(_back_btn, false, 18)
-	_back_btn.pressed.connect(func(): closed.emit())
-	header.add_child(_back_btn)
 
 	# Main split
 	var body := HBoxContainer.new()
@@ -136,16 +123,12 @@ func _build_ui() -> void:
 	left_col.add_theme_constant_override("separation", 8)
 	body.add_child(left_col)
 
-	var preview_panel := PanelContainer.new()
-	preview_panel.custom_minimum_size = Vector2(0, 195)
-	preview_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_card_style(false, false))
-	left_col.add_child(preview_panel)
-
 	_preview_rig = TankPreviewRig.new()
+	_preview_rig.show_platform = true
+	_preview_rig.custom_minimum_size = Vector2(0, 210)
 	_preview_rig.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview_rig.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_panel.add_child(_preview_rig)
+	left_col.add_child(_preview_rig)
 
 	# Visual Stat Bars (Panel 5 style)
 	var stats_panel := PanelContainer.new()
@@ -248,14 +231,25 @@ func _build_ui() -> void:
 	_items_grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(_items_grid)
 
-	# Selected Item Detail + Actions
+	# Selected Item Detail + Actions (icon left + details center/right)
 	var detail_panel := PanelContainer.new()
 	detail_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_card_style(false, false))
 	right_col.add_child(detail_panel)
 
+	var detail_hbox := HBoxContainer.new()
+	detail_hbox.add_theme_constant_override("separation", 14)
+	detail_panel.add_child(detail_hbox)
+
+	_detail_icon = TextureRect.new()
+	_detail_icon.custom_minimum_size = Vector2(56, 56)
+	_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	detail_hbox.add_child(_detail_icon)
+
 	var detail_vbox := VBoxContainer.new()
-	detail_vbox.add_theme_constant_override("separation", 6)
-	detail_panel.add_child(detail_vbox)
+	detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_vbox.add_theme_constant_override("separation", 5)
+	detail_hbox.add_child(detail_vbox)
 
 	var title_row := HBoxContainer.new()
 	detail_vbox.add_child(title_row)
@@ -459,6 +453,9 @@ func _refresh_detail_and_preview() -> void:
 	if item == null:
 		return
 
+	var sel_icon_path := String(item.get("icon_path"))
+	if _detail_icon != null and ResourceLoader.exists(sel_icon_path):
+		_detail_icon.texture = load(sel_icon_path)
 	_detail_title.text = tr(String(item.get("display_name")))
 	_detail_role.text = tr(String(item.get("role")))
 	var desc := tr(String(item.get("description")))

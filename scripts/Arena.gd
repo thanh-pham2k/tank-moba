@@ -68,20 +68,20 @@ const P8_BIOME_TEXTURES := {
 		"boundary": preload("res://assets/textures/tex_p8_desert_outpost_sandstone_strata.png"),
 	},
 	2: {
-		"grass": preload("res://assets/textures/tex_p8_frozen_valley_powder_snow.png"),
+		"grass": preload("res://assets/textures/tex_p8_frozen_industrial_trim_frozen_powder_snow.png"),
 		"forest": preload("res://assets/textures/tex_p8_frozen_valley_snow_gravel.png"),
-		"road": preload("res://assets/textures/tex_p8_frozen_valley_snow_track.png"),
-		"hazard": preload("res://assets/textures/tex_p8_frozen_valley_ice_lake.png"),
+		"road": preload("res://assets/textures/tex_p8_frozen_industrial_trim_frozen_compacted_lane.png"),
+		"hazard": preload("res://assets/textures/tex_p8_frozen_industrial_trim_frozen_ice_surface.png"),
 		"cover": preload("res://assets/textures/tex_p8_frozen_valley_switchback_rock.png"),
-		"boundary": preload("res://assets/textures/tex_p8_frozen_valley_frosted_border.png"),
+		"boundary": preload("res://assets/textures/tex_p8_frozen_industrial_trim_frozen_rock_edge_trim.png"),
 	},
 	3: {
-		"grass": preload("res://assets/textures/tex_p8_industrial_zone_service_floor.png"),
+		"grass": preload("res://assets/textures/tex_p8_frozen_industrial_trim_industrial_concrete.png"),
 		"forest": preload("res://assets/textures/tex_p8_industrial_zone_drain_grate.png"),
-		"road": preload("res://assets/textures/tex_p8_industrial_zone_loading_paving.png"),
+		"road": preload("res://assets/textures/tex_p8_frozen_industrial_trim_industrial_service_lane.png"),
 		"hazard": preload("res://assets/textures/tex_p8_industrial_zone_conveyor_tread.png"),
-		"cover": preload("res://assets/textures/tex_p8_industrial_zone_machine_shell.png"),
-		"boundary": preload("res://assets/textures/tex_p8_industrial_zone_machine_shell.png"),
+		"cover": preload("res://assets/textures/tex_p8_frozen_industrial_trim_industrial_machine_trim.png"),
+		"boundary": preload("res://assets/textures/tex_p8_frozen_industrial_trim_industrial_beam_joints.png"),
 	},
 	4: {
 		"grass": preload("res://assets/textures/tex_p8_volcanic_wasteland_basalt_ground.png"),
@@ -217,11 +217,21 @@ func build_arena(override_size: int = -1, override_enemies: int = -1, override_s
 	if layout_id == 5:
 		_city_facade_meshes = CITY_FACADE_MESHES.build_variants()
 	if layout_id > 0:
+		var cover_tints := {
+			1: Color(0.84, 0.80, 0.74),
+			2: Color(0.46, 0.55, 0.68),
+			3: Color(0.44, 0.50, 0.58),
+			4: Color(0.36, 0.32, 0.38),
+			5: Color(0.56, 0.58, 0.62),
+			6: Color(0.44, 0.48, 0.44),
+			7: Color(0.48, 0.54, 0.64),
+		}
 		_biome_cover_material = StandardMaterial3D.new()
-		_biome_cover_material.albedo_color = Color(0.92, 0.92, 0.92)
+		_biome_cover_material.albedo_color = cover_tints.get(layout_id, Color(0.84, 0.84, 0.84))
 		_biome_cover_material.albedo_texture = P8_BIOME_TEXTURES[layout_id]["cover"]
 		_biome_cover_material.uv1_triplanar = true
-		_biome_cover_material.roughness = 0.85
+		_biome_cover_material.roughness = 0.82
+	_apply_biome_lighting(layout_id)
 	_setup_astar(data)
 	_build_ground_multimeshes(data)
 	_build_obstacles(data)
@@ -352,6 +362,36 @@ func is_cell_reachable(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	return not _astar.get_id_path(from_cell, to_cell).is_empty()
 
 
+func _apply_biome_lighting(biome_id: int) -> void:
+	var sun := get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var env := world_env.environment if world_env != null else null
+	if sun == null or env == null:
+		return
+
+	# Preset table: [sun_color, sun_energy, ambient_color, ambient_energy, exposure, contrast, saturation]
+	var presets := {
+		0: [Color(1.0, 0.98, 0.92), 1.06, Color(0.90, 0.95, 1.0), 0.36, 1.0, 1.08, 1.14],
+		1: [Color(1.0, 0.93, 0.82), 1.08, Color(0.98, 0.90, 0.78), 0.34, 1.0, 1.08, 1.12],
+		2: [Color(0.88, 0.94, 1.0), 0.82, Color(0.74, 0.84, 0.98), 0.34, 0.94, 1.10, 1.12],
+		3: [Color(0.90, 0.94, 1.0), 0.96, Color(0.68, 0.78, 0.92), 0.30, 1.02, 1.12, 1.08],
+		4: [Color(1.0, 0.82, 0.68), 0.94, Color(0.82, 0.56, 0.48), 0.28, 1.02, 1.14, 1.16],
+		5: [Color(0.98, 0.96, 0.92), 1.02, Color(0.84, 0.88, 0.94), 0.34, 1.0, 1.08, 1.06],
+		6: [Color(0.92, 0.98, 0.84), 0.94, Color(0.68, 0.82, 0.66), 0.30, 1.0, 1.12, 1.16],
+		7: [Color(0.94, 0.95, 1.0), 0.98, Color(0.70, 0.76, 0.88), 0.30, 1.02, 1.10, 1.10],
+	}
+	var p: Array = presets.get(biome_id, presets[0])
+	sun.light_color = p[0]
+	sun.light_energy = p[1]
+	sun.shadow_blur = 0.85
+	env.ambient_light_color = p[2]
+	env.ambient_light_energy = p[3]
+	env.tonemap_exposure = p[4]
+	env.adjustment_enabled = true
+	env.adjustment_contrast = p[5]
+	env.adjustment_saturation = p[6]
+
+
 func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 	var batches: Array[Array] = [[], [], [], []]
 	var preview_batches: Array[Array] = []
@@ -407,8 +447,11 @@ func _build_ground_multimeshes(data: MapGenerator.MapData) -> void:
 			surface = p8_tex[tex_keys[i]]
 			tint = Color(0.92, 0.92, 0.92)
 			if layout_id == 2:
-				var snow_tints := [Color(0.68, 0.76, 0.86), Color(0.60, 0.74, 0.84), Color(0.62, 0.78, 0.94), Color(0.90, 0.95, 1.0)]
+				var snow_tints := [Color(0.92, 0.95, 1.0), Color(0.86, 0.90, 0.96), Color(0.94, 0.98, 1.0), Color(0.96, 0.98, 1.0)]
 				tint = snow_tints[i]
+			elif layout_id == 3:
+				var industrial_tints := [Color(0.92, 0.94, 0.98), Color(0.86, 0.90, 0.94), Color(0.88, 0.90, 0.94), Color(0.96, 0.98, 1.0)]
+				tint = industrial_tints[i]
 			elif layout_id == 6 and i == MapGenerator.Terrain.ROCKY:
 				tint = Color(0.78, 0.88, 0.72)
 			terrain_material = ShaderMaterial.new()

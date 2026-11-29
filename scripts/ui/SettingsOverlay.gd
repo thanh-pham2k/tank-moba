@@ -17,7 +17,7 @@ var _back_btn: Button
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_stylebox_override("panel", UIThemeHelper.make_window_panel_style(18.0))
+	add_theme_stylebox_override("panel", UIThemeHelper.make_screen_backdrop_style())
 	_build_ui()
 
 
@@ -46,35 +46,28 @@ func _build_ui() -> void:
 	root_vbox.add_theme_constant_override("separation", 14)
 	add_child(root_vbox)
 
-	# Chamfered Header
-	var header_panel := PanelContainer.new()
-	header_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_header_bar_style())
-	root_vbox.add_child(header_panel)
-
+	# Top Header
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	header_panel.add_child(header)
+	header.add_theme_constant_override("separation", 12)
+	root_vbox.add_child(header)
+
+	_back_btn = UIThemeHelper.make_icon_back_button(ICON_BACK)
+	_back_btn.pressed.connect(func(): closed.emit())
+	header.add_child(_back_btn)
 
 	var icon := TextureRect.new()
 	icon.texture = ICON_GEAR
-	icon.custom_minimum_size = Vector2(28, 28)
+	icon.custom_minimum_size = Vector2(26, 26)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	header.add_child(icon)
 
 	var title := Label.new()
 	title.text = "Cài đặt"
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_LIGHT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-
-	_back_btn = Button.new()
-	_back_btn.text = "Quay lại"
-	_back_btn.icon = ICON_BACK
-	UIThemeHelper.style_pill_button(_back_btn, false, 18)
-	_back_btn.pressed.connect(func(): closed.emit())
-	header.add_child(_back_btn)
 
 	# Split body: Left vertical pill tabs + Right settings panel
 	var body := HBoxContainer.new()
@@ -209,7 +202,8 @@ func _add_slider_row(label_text: String, min_v: float, max_v: float, current_v: 
 	slider.max_value = max_v
 	slider.step = 0.05
 	slider.value = current_v
-	slider.custom_minimum_size = Vector2(180, 24)
+	slider.custom_minimum_size = Vector2(210, 24)
+	UIThemeHelper.style_amber_slider(slider)
 	slider.value_changed.connect(on_change)
 	row.add_child(slider)
 
@@ -227,5 +221,6 @@ func _add_toggle_row(label_text: String, current_v: bool, on_change: Callable) -
 
 	var toggle := CheckButton.new()
 	toggle.button_pressed = current_v
+	UIThemeHelper.style_amber_toggle(toggle)
 	toggle.toggled.connect(on_change)
 	row.add_child(toggle)

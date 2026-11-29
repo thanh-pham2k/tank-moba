@@ -26,6 +26,7 @@ var _buying_lock: bool = false
 var _credits_label: Label
 var _tab_buttons: Dictionary = {}
 var _items_grid: GridContainer
+var _detail_icon: TextureRect
 var _detail_title: Label
 var _detail_price: Label
 var _detail_desc: Label
@@ -38,7 +39,7 @@ var _back_btn: Button
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_stylebox_override("panel", UIThemeHelper.make_window_panel_style(16.0))
+	add_theme_stylebox_override("panel", UIThemeHelper.make_screen_backdrop_style())
 	_build_ui()
 
 
@@ -76,25 +77,18 @@ func _build_ui() -> void:
 	root_vbox.add_theme_constant_override("separation", 12)
 	add_child(root_vbox)
 
-	# Chamfered Header
-	var header_panel := PanelContainer.new()
-	header_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_header_bar_style())
-	root_vbox.add_child(header_panel)
-
+	# Top Header
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	header_panel.add_child(header)
+	header.add_theme_constant_override("separation", 12)
+	root_vbox.add_child(header)
 
-	var icon := TextureRect.new()
-	icon.texture = ICON_SHOP
-	icon.custom_minimum_size = Vector2(28, 28)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	header.add_child(icon)
+	_back_btn = UIThemeHelper.make_icon_back_button(ICON_BACK)
+	_back_btn.pressed.connect(func(): closed.emit())
+	header.add_child(_back_btn)
 
 	var title := Label.new()
 	title.text = "Cửa hàng"
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_LIGHT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -127,13 +121,6 @@ func _build_ui() -> void:
 	_credits_label.add_theme_font_size_override("font_size", 16)
 	_credits_label.modulate = UIThemeHelper.COL_AMBER_BRIGHT
 	credit_row.add_child(_credits_label)
-
-	_back_btn = Button.new()
-	_back_btn.text = "Quay lại"
-	_back_btn.icon = ICON_BACK
-	UIThemeHelper.style_pill_button(_back_btn, false, 18)
-	_back_btn.pressed.connect(func(): closed.emit())
-	header.add_child(_back_btn)
 
 	# Split body: Left vertical pill sidebar + Right grid & detail
 	var body := HBoxContainer.new()
@@ -179,26 +166,30 @@ func _build_ui() -> void:
 	_items_grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(_items_grid)
 
-	# Detail Footer
+	# Detail Footer (icon left + info center + price/action right)
 	var detail_panel := PanelContainer.new()
 	detail_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_card_style(false, false))
 	right_col.add_child(detail_panel)
 
-	var detail_vbox := VBoxContainer.new()
-	detail_vbox.add_theme_constant_override("separation", 6)
-	detail_panel.add_child(detail_vbox)
+	var detail_hbox := HBoxContainer.new()
+	detail_hbox.add_theme_constant_override("separation", 14)
+	detail_panel.add_child(detail_hbox)
 
-	var title_row := HBoxContainer.new()
-	detail_vbox.add_child(title_row)
+	_detail_icon = TextureRect.new()
+	_detail_icon.custom_minimum_size = Vector2(58, 58)
+	_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	detail_hbox.add_child(_detail_icon)
+
+	var detail_vbox := VBoxContainer.new()
+	detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_vbox.add_theme_constant_override("separation", 4)
+	detail_hbox.add_child(detail_vbox)
+
 	_detail_title = Label.new()
 	_detail_title.add_theme_font_size_override("font_size", 18)
 	_detail_title.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_LIGHT)
-	_detail_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(_detail_title)
-	_detail_price = Label.new()
-	_detail_price.add_theme_font_size_override("font_size", 16)
-	_detail_price.modulate = UIThemeHelper.COL_AMBER_BRIGHT
-	title_row.add_child(_detail_price)
+	detail_vbox.add_child(_detail_title)
 
 	_detail_desc = Label.new()
 	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -209,7 +200,7 @@ func _build_ui() -> void:
 	feedback_row.add_theme_constant_override("separation", 6)
 	detail_vbox.add_child(feedback_row)
 	_feedback_icon = TextureRect.new()
-	_feedback_icon.custom_minimum_size = Vector2(20, 20)
+	_feedback_icon.custom_minimum_size = Vector2(18, 18)
 	_feedback_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_feedback_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_feedback_icon.visible = false
@@ -217,21 +208,30 @@ func _build_ui() -> void:
 	_feedback_label = Label.new()
 	feedback_row.add_child(_feedback_label)
 
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 10)
-	detail_vbox.add_child(actions)
+	var right_actions := VBoxContainer.new()
+	right_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	right_actions.add_theme_constant_override("separation", 6)
+	detail_hbox.add_child(right_actions)
+
+	_detail_price = Label.new()
+	_detail_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_detail_price.add_theme_font_size_override("font_size", 16)
+	_detail_price.modulate = UIThemeHelper.COL_AMBER_BRIGHT
+	right_actions.add_child(_detail_price)
 
 	_buy_btn = Button.new()
 	_buy_btn.text = "Mua ngay"
+	_buy_btn.custom_minimum_size = Vector2(140, 38)
 	UIThemeHelper.style_pill_button(_buy_btn, true, 18)
 	_buy_btn.pressed.connect(_on_buy_pressed)
-	actions.add_child(_buy_btn)
+	right_actions.add_child(_buy_btn)
 
 	_garage_btn = Button.new()
 	_garage_btn.text = "Gắn trong Nhà xe"
+	_garage_btn.custom_minimum_size = Vector2(140, 38)
 	UIThemeHelper.style_pill_button(_garage_btn, false, 18)
 	_garage_btn.pressed.connect(func(): open_garage_requested.emit(_selected_id))
-	actions.add_child(_garage_btn)
+	right_actions.add_child(_garage_btn)
 
 
 func _switch_category(cat: String) -> void:
@@ -346,6 +346,9 @@ func _refresh() -> void:
 		return
 	var owned_sel := _profile.is_owned(_selected_id)
 	var price_sel := int(item.get("price"))
+	var sel_icon_path := String(item.get("icon_path"))
+	if _detail_icon != null and ResourceLoader.exists(sel_icon_path):
+		_detail_icon.texture = load(sel_icon_path)
 	_detail_title.text = "%s (%s)" % [tr(String(item.get("display_name"))), tr(String(item.get("role")))]
 	_detail_price.text = "Đã sở hữu" if owned_sel else ("%d xu" % price_sel)
 	_detail_desc.text = tr(String(item.get("description")))
